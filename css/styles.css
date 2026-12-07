@@ -33,7 +33,9 @@ button {
 }
 
 .page-shell {
-  width: min(1180px, calc(100% - 48px));
+  width: min(1204px, calc(100% - 24px));
+  padding-right: 12px;
+  padding-left: 12px;
   margin: 0 auto;
 }
 
@@ -275,10 +277,7 @@ h1 {
 }
 
 .workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
   align-items: stretch;
-  gap: 20px;
 }
 
 .viewer-card,
@@ -592,9 +591,6 @@ model-viewer {
 }
 
 .info-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
   margin-top: 20px;
 }
 
@@ -648,11 +644,6 @@ footer {
 }
 
 @media (max-width: 820px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) 270px;
-    gap: 14px;
-  }
-
   .viewer-card {
     min-height: 500px;
   }
@@ -664,7 +655,7 @@ footer {
 
 @media (max-width: 680px) {
   .page-shell {
-    width: min(100% - 32px, 520px);
+    width: min(100% - 8px, 544px);
   }
 
   .topbar {
@@ -690,26 +681,12 @@ footer {
     font-size: 14px;
   }
 
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-
   .viewer-card {
     min-height: 440px;
   }
 
   model-viewer {
     min-height: 360px;
-  }
-
-  .sidebar {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .info-strip {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
 
   .info-item {
