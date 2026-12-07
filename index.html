@@ -99,6 +99,130 @@
                 interaction-prompt="auto"
                 loading="eager"
               ></model-viewer>
+              <div class="view-cube-control">
+                <div class="view-cube-heading">
+                  <span class="view-cube-label">Vistas</span>
+                  <button class="view-cube-home" type="button" data-reset-view aria-label="Voltar à vista original" title="Voltar à vista original">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 7 6-5 6 5M4 6v8h8V6m-5 8v-4h2v4" /></svg>
+                  </button>
+                </div>
+                <div
+                  class="view-cube"
+                  id="view-cube"
+                  role="group"
+                  aria-label="Selecionar vista do modelo"
+                  data-orientation="iso"
+                >
+                  <div class="view-cube-navigation">
+                    <button
+                      class="view-cube-step view-cube-step--up"
+                      type="button"
+                      data-view-step="top"
+                      aria-label="Selecionar vista superior"
+                      title="Vista superior"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M8 12V4m-3 3 3-3 3 3" />
+                      </svg>
+                    </button>
+                    <button
+                      class="view-cube-step view-cube-step--left"
+                      type="button"
+                      data-view-step="previous"
+                      aria-label="Girar a vista para a esquerda"
+                      title="Girar para a esquerda"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M12 8H4m3-3L4 8l3 3" />
+                      </svg>
+                    </button>
+                    <button
+                      class="view-cube-step view-cube-step--right"
+                      type="button"
+                      data-view-step="next"
+                      aria-label="Girar a vista para a direita"
+                      title="Girar para a direita"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M4 8h8M9 5l3 3-3 3" />
+                      </svg>
+                    </button>
+                    <div class="view-cube-rotator">
+                      <button
+                        class="view-cube-face view-cube-face--front"
+                        type="button"
+                        data-orbit="0deg 90deg"
+                        data-view-orientation="front"
+                        aria-label="Vista frontal"
+                        aria-pressed="false"
+                      >
+                        Frente
+                      </button>
+                      <button
+                        class="view-cube-face view-cube-face--back"
+                        type="button"
+                        data-orbit="180deg 90deg"
+                        data-view-orientation="back"
+                        aria-label="Vista traseira"
+                        aria-pressed="false"
+                      >
+                        Trás
+                      </button>
+                      <button
+                        class="view-cube-face view-cube-face--right"
+                        type="button"
+                        data-orbit="90deg 90deg"
+                        data-view-orientation="right"
+                        aria-label="Vista pela direita"
+                        aria-pressed="false"
+                      >
+                        Direita
+                      </button>
+                      <button
+                        class="view-cube-face view-cube-face--left"
+                        type="button"
+                        data-orbit="-90deg 90deg"
+                        data-view-orientation="left"
+                        aria-label="Vista pela esquerda"
+                        aria-pressed="false"
+                      >
+                        Esquerda
+                      </button>
+                      <button
+                        class="view-cube-face view-cube-face--top"
+                        type="button"
+                        data-orbit="0deg 0deg"
+                        data-view-orientation="top"
+                        aria-label="Vista superior"
+                        aria-pressed="false"
+                      >
+                        Topo
+                      </button>
+                      <button
+                        class="view-cube-face view-cube-face--bottom"
+                        type="button"
+                        data-orbit="0deg 180deg"
+                        data-view-orientation="bottom"
+                        aria-label="Vista inferior"
+                        aria-pressed="false"
+                      >
+                        Base
+                      </button>
+                    </div>
+                    <button
+                      class="view-cube-step view-cube-step--down"
+                      type="button"
+                      data-view-step="bottom"
+                      aria-label="Selecionar vista inferior"
+                      title="Vista inferior"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M8 4v8m3-3-3 3-3-3" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
               <div class="loading-copy" id="loading-copy" aria-hidden="true">
                 <span class="loading-spinner"></span>
                 Preparando visualização...
@@ -151,7 +275,7 @@
                 </svg>
                 <span>Girar automaticamente</span>
               </button>
-              <button class="utility-button" id="reset-view" type="button">
+              <button class="utility-button" id="reset-view" data-reset-view type="button">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M3 11a9 9 0 1 1 2.6 6.4M3 5v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>

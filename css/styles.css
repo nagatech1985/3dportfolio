@@ -386,6 +386,221 @@ model-viewer {
   --progress-mask: #f8f9f5;
 }
 
+.view-cube-control {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 122px;
+  pointer-events: none;
+}
+
+.view-cube-label {
+  color: #64746b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.view-cube-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.view-cube-home {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  place-items: center;
+  border: 1px solid #b9c9bd;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 94%);
+  color: #456b5b;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.view-cube-home svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.view-cube-home:hover,
+.view-cube-home:focus-visible {
+  outline: none;
+  border-color: #84aa91;
+  background: #e8f1e4;
+  color: var(--green-dark);
+}
+
+.view-cube {
+  position: relative;
+  width: 116px;
+  height: 120px;
+  perspective: 420px;
+}
+
+.view-cube-navigation {
+  position: absolute;
+  inset: 0;
+}
+
+.view-cube-rotator {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin: 34px auto;
+  transform-style: preserve-3d;
+  transition: transform 300ms ease;
+}
+
+.view-cube[data-orientation="iso"] .view-cube-rotator {
+  transform: rotateX(-24deg) rotateY(-35deg);
+}
+
+.view-cube[data-orientation="front"] .view-cube-rotator {
+  transform: rotateX(18deg) rotateY(-12deg);
+}
+
+.view-cube[data-orientation="back"] .view-cube-rotator {
+  transform: rotateX(18deg) rotateY(168deg);
+}
+
+.view-cube[data-orientation="right"] .view-cube-rotator {
+  transform: rotateX(18deg) rotateY(-102deg);
+}
+
+.view-cube[data-orientation="left"] .view-cube-rotator {
+  transform: rotateX(18deg) rotateY(78deg);
+}
+
+.view-cube[data-orientation="top"] .view-cube-rotator {
+  transform: rotateX(72deg) rotateY(-35deg);
+}
+
+.view-cube[data-orientation="bottom"] .view-cube-rotator {
+  transform: rotateX(-72deg) rotateY(-35deg);
+}
+
+.view-cube-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 2px;
+  place-items: center;
+  border: 1px solid #8eaa9b;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%);
+  color: #35584c;
+  cursor: pointer;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  backface-visibility: hidden;
+  pointer-events: auto;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.view-cube-face--front {
+  transform: translateZ(26px);
+}
+
+.view-cube-face--back {
+  transform: rotateY(180deg) translateZ(26px);
+}
+
+.view-cube-face--right {
+  transform: rotateY(90deg) translateZ(26px);
+}
+
+.view-cube-face--left {
+  transform: rotateY(-90deg) translateZ(26px);
+}
+
+.view-cube-face--top {
+  transform: rotateX(90deg) translateZ(26px);
+}
+
+.view-cube-face--bottom {
+  transform: rotateX(-90deg) translateZ(26px);
+}
+
+.view-cube-face:hover,
+.view-cube-face:focus-visible,
+.view-cube-face[aria-pressed="true"] {
+  outline: none;
+  background: #dcebd8;
+  color: var(--green-dark);
+}
+
+.view-cube-step {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  place-items: center;
+  border: 1px solid #b9c9bd;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 94%);
+  color: #456b5b;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.view-cube-step--up {
+  top: 0;
+  left: 48px;
+}
+
+.view-cube-step--left {
+  top: 50px;
+  left: 0;
+}
+
+.view-cube-step--right {
+  top: 50px;
+  right: 0;
+}
+
+.view-cube-step--down {
+  bottom: 0;
+  left: 48px;
+}
+
+.view-cube-step svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.view-cube-step:hover,
+.view-cube-step:focus-visible {
+  outline: none;
+  border-color: #84aa91;
+  background: #e8f1e4;
+  color: var(--green-dark);
+}
+
 .loading-copy {
   position: absolute;
   z-index: 2;

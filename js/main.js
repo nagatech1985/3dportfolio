@@ -1,6 +1,7 @@
 const viewer = document.querySelector("#model-viewer");
 const viewerState = document.querySelector("#viewer-state");
 const loadingCopy = document.querySelector("#loading-copy");
+const viewCube = document.querySelector("#view-cube");
 const autoRotateButton = document.querySelector("#auto-rotate");
 const modelList = document.querySelector("#model-list");
 const modelsCount = document.querySelector("#models-count");
@@ -9,6 +10,24 @@ let activeModel = null;
 let currentManifest = "";
 let loadingModels = false;
 let lastManifestError = "";
+const cubeOrbitByOrientation = {
+  front: "0deg 90deg",
+  right: "90deg 90deg",
+  back: "180deg 90deg",
+  left: "-90deg 90deg",
+  top: "0deg 0deg",
+  bottom: "0deg 180deg",
+};
+const horizontalCubeOrientations = ["front", "right", "back", "left"];
+const visibleCubeFaces = {
+  iso: ["front", "right", "bottom"],
+  front: ["front", "right", "top"],
+  right: ["right", "back", "top"],
+  back: ["back", "left", "top"],
+  left: ["left", "front", "top"],
+  top: ["top", "front", "right"],
+  bottom: ["bottom", "front", "right"],
+};
 
 function setCamera(orbit) {
   if (!activeModel) {
@@ -26,6 +45,15 @@ function setCamera(orbit) {
   viewer.jumpCameraToGoal();
   document.querySelectorAll("[data-orbit]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.orbit === orbit));
+  });
+  const orientation =
+    Object.keys(cubeOrbitByOrientation).find((key) => cubeOrbitByOrientation[key] === orbit) ?? "iso";
+  viewCube.dataset.orientation = orientation;
+  viewCube.querySelectorAll("[data-view-orientation]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.viewOrientation === orientation));
+    button.style.pointerEvents = visibleCubeFaces[orientation].includes(button.dataset.viewOrientation)
+      ? "auto"
+      : "none";
   });
 }
 
@@ -190,6 +218,26 @@ document.querySelectorAll("[data-orbit]").forEach((button) => {
   });
 });
 
+viewCube.querySelectorAll("[data-view-step]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const step = button.dataset.viewStep;
+    if (step === "top" || step === "bottom") {
+      setCamera(cubeOrbitByOrientation[step]);
+      return;
+    }
+
+    const currentIndex = horizontalCubeOrientations.indexOf(viewCube.dataset.orientation);
+    const direction = step === "next" ? 1 : -1;
+    const nextIndex =
+      currentIndex === -1
+        ? 0
+        : (currentIndex + direction + horizontalCubeOrientations.length) %
+          horizontalCubeOrientations.length;
+    const nextOrientation = horizontalCubeOrientations[nextIndex];
+    setCamera(cubeOrbitByOrientation[nextOrientation]);
+  });
+});
+
 autoRotateButton.addEventListener("click", () => {
   const isEnabled = autoRotateButton.getAttribute("aria-pressed") !== "true";
   viewer.toggleAttribute("auto-rotate", isEnabled);
@@ -197,8 +245,8 @@ autoRotateButton.addEventListener("click", () => {
   autoRotateButton.classList.toggle("is-active", isEnabled);
 });
 
-document.querySelector("#reset-view").addEventListener("click", () => {
-  setCamera("35deg 70deg");
+document.querySelectorAll("[data-reset-view]").forEach((button) => {
+  button.addEventListener("click", () => setCamera("35deg 70deg"));
 });
 
 document.querySelector("#fullscreen").addEventListener("click", async () => {
