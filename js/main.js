@@ -1,0 +1,218 @@
+const viewer = document.querySelector("#model-viewer");
+const viewerState = document.querySelector("#viewer-state");
+const loadingCopy = document.querySelector("#loading-copy");
+const autoRotateButton = document.querySelector("#auto-rotate");
+const modelList = document.querySelector("#model-list");
+const modelsCount = document.querySelector("#models-count");
+const selectedModelName = document.querySelector("#selected-model-name");
+let activeModel = null;
+let currentManifest = "";
+let loadingModels = false;
+let lastManifestError = "";
+
+function setCamera(orbit) {
+  if (!activeModel) {
+    return;
+  }
+
+  const target = activeModel.focus.target.map((coordinate) => `${coordinate}m`).join(" ");
+  const minimumRadius = Math.max(activeModel.focus.radius * 0.1, 0.01);
+  const maximumRadius = activeModel.focus.radius * 2;
+  viewer.setAttribute("min-camera-orbit", `auto auto ${minimumRadius}m`);
+  viewer.setAttribute("max-camera-orbit", `auto auto ${maximumRadius}m`);
+  viewer.cameraTarget = target;
+  viewer.cameraOrbit = `${orbit} ${activeModel.focus.radius}m`;
+  viewer.fieldOfView = "auto";
+  viewer.jumpCameraToGoal();
+  document.querySelectorAll("[data-orbit]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.orbit === orbit));
+  });
+}
+
+function setSelectedModel(model, selectedButton) {
+  activeModel = model;
+  modelList.querySelectorAll(".model-option").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button === selectedButton));
+  });
+
+  viewerState.textContent = "Carregando modelo";
+  viewerState.classList.remove("is-ready", "is-error");
+  loadingCopy.classList.remove("is-hidden");
+  selectedModelName.textContent = model.name;
+  viewer.alt = `Modelo tridimensional: ${model.name}`;
+  autoRotateButton.setAttribute("aria-pressed", "false");
+  autoRotateButton.classList.remove("is-active");
+  viewer.removeAttribute("auto-rotate");
+  viewer.src = `./models/${encodeURIComponent(model.file)}`;
+}
+
+function createModelOption(model) {
+  const button = document.createElement("button");
+  const icon = document.createElement("span");
+  const copy = document.createElement("span");
+  const name = document.createElement("span");
+  const hint = document.createElement("span");
+
+  button.className = "model-option";
+  button.type = "button";
+  button.setAttribute("aria-pressed", "false");
+  icon.className = "model-option-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12.2v8.4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  copy.className = "model-option-copy";
+  name.className = "model-option-name";
+  name.textContent = model.name;
+  hint.className = "model-option-hint";
+  hint.textContent = "Selecionar para pré-visualizar";
+  copy.append(name, hint);
+  button.append(icon, copy);
+  button.addEventListener("click", () => setSelectedModel(model, button));
+
+  return button;
+}
+
+function displayModels(models) {
+  const previousModel = activeModel;
+  const countText = `${models.length} modelo${models.length === 1 ? "" : "s"} encontrado${models.length === 1 ? "" : "s"}`;
+  modelsCount.textContent = countText;
+  modelsCount.classList.remove("is-error");
+  modelList.replaceChildren();
+
+  if (models.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "model-empty";
+    emptyMessage.textContent = "Nenhum arquivo .glb foi encontrado na pasta models.";
+    modelList.append(emptyMessage);
+    activeModel = null;
+    viewer.removeAttribute("src");
+    selectedModelName.textContent = "Nenhum modelo disponível";
+    viewerState.textContent = "Nenhum modelo encontrado";
+    viewerState.classList.add("is-error");
+    loadingCopy.classList.add("is-hidden");
+    return;
+  }
+
+  const options = models.map((model) => createModelOption(model));
+  modelList.append(...options);
+  const selectedModel =
+    models.find((model) => model.file === previousModel?.file) ??
+    models.find((model) => model.file.toLowerCase() === "montagem.glb") ??
+    models[0];
+  const selectedButton = options[models.indexOf(selectedModel)];
+
+  if (previousModel && JSON.stringify(previousModel) === JSON.stringify(selectedModel)) {
+    modelList.querySelectorAll(".model-option").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === selectedButton));
+    });
+  } else {
+    setSelectedModel(selectedModel, selectedButton);
+  }
+}
+
+viewer.addEventListener("load", () => {
+  setCamera("35deg 70deg");
+  viewerState.textContent = "Modelo pronto";
+  viewerState.classList.add("is-ready");
+  viewerState.classList.remove("is-error");
+  loadingCopy.classList.add("is-hidden");
+});
+
+viewer.addEventListener("error", () => {
+  viewerState.textContent = "Não foi possível carregar";
+  viewerState.classList.add("is-error");
+  loadingCopy.classList.add("is-hidden");
+});
+
+async function loadModels() {
+  if (loadingModels) {
+    return;
+  }
+  loadingModels = true;
+
+  try {
+    const response = await fetch("./models.json", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`Falha ao carregar models.json (${response.status}).`);
+    }
+
+    const models = await response.json();
+    if (
+      !Array.isArray(models) ||
+      !models.every(
+        (model) =>
+          typeof model.name === "string" &&
+          typeof model.file === "string" &&
+          model.file.toLowerCase().endsWith(".glb") &&
+          model.focus &&
+          Array.isArray(model.focus.target) &&
+          model.focus.target.length === 3 &&
+          model.focus.target.every(Number.isFinite) &&
+          Number.isFinite(model.focus.radius) &&
+          model.focus.radius > 0,
+      )
+    ) {
+      throw new Error("O manifesto models.json tem formato inválido.");
+    }
+
+    const manifest = JSON.stringify(models);
+    const countText = `${models.length} modelo${models.length === 1 ? "" : "s"} encontrado${models.length === 1 ? "" : "s"}`;
+    modelsCount.textContent = countText;
+    modelsCount.classList.remove("is-error");
+    if (manifest !== currentManifest) {
+      displayModels(models);
+      currentManifest = manifest;
+    }
+    lastManifestError = "";
+  } catch (error) {
+    modelsCount.textContent = activeModel
+      ? "Não foi possível atualizar a lista; tentando novamente."
+      : "Não foi possível carregar a lista de modelos.";
+    modelsCount.classList.add("is-error");
+    if (!activeModel) {
+      viewerState.textContent = "Lista de modelos indisponível";
+      viewerState.classList.add("is-error");
+      loadingCopy.classList.add("is-hidden");
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    if (message !== lastManifestError) {
+      console.error("Erro ao carregar os modelos 3D:", error);
+      lastManifestError = message;
+    }
+  } finally {
+    loadingModels = false;
+  }
+}
+
+document.querySelectorAll("[data-orbit]").forEach((button) => {
+  button.addEventListener("click", () => {
+    setCamera(button.dataset.orbit);
+  });
+});
+
+autoRotateButton.addEventListener("click", () => {
+  const isEnabled = autoRotateButton.getAttribute("aria-pressed") !== "true";
+  viewer.toggleAttribute("auto-rotate", isEnabled);
+  autoRotateButton.setAttribute("aria-pressed", String(isEnabled));
+  autoRotateButton.classList.toggle("is-active", isEnabled);
+});
+
+document.querySelector("#reset-view").addEventListener("click", () => {
+  setCamera("35deg 70deg");
+});
+
+document.querySelector("#fullscreen").addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await viewer.requestFullscreen();
+    }
+  } catch (error) {
+    viewerState.textContent = "Tela cheia indisponível";
+    viewerState.classList.add("is-error");
+  }
+});
+
+loadModels();
+window.setInterval(loadModels, 3000);

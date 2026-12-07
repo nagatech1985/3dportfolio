@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "scripts": {
+    "models:generate": "node scripts/generate-models.js",
+    "models:watch": "node scripts/watch-models.js"
+  }
+}
