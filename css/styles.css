@@ -403,6 +403,18 @@ model-viewer {
   width: 96px;
   height: 100px;
   perspective: 360px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.view-cube.is-dragging,
+.view-cube.is-dragging * {
+  cursor: grabbing;
+}
+
+.view-cube.is-dragging .view-cube-rotator {
+  transition: none;
 }
 
 .view-cube-navigation {

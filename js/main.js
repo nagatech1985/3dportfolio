@@ -2,6 +2,7 @@ const viewer = document.querySelector("#model-viewer");
 const viewerState = document.querySelector("#viewer-state");
 const loadingCopy = document.querySelector("#loading-copy");
 const viewCube = document.querySelector("#view-cube");
+const viewCubeRotator = document.querySelector(".view-cube-rotator");
 const autoRotateButton = document.querySelector("#auto-rotate");
 const modelList = document.querySelector("#model-list");
 const modelsCount = document.querySelector("#models-count");
@@ -18,6 +19,15 @@ const cubeOrbitByOrientation = {
   top: "0deg 0deg",
   bottom: "0deg 180deg",
 };
+const cubeAnglesByOrientation = {
+  iso: [-24, -35],
+  front: [18, -12],
+  right: [18, -102],
+  back: [18, 168],
+  left: [18, 78],
+  top: [72, -35],
+  bottom: [-72, -35],
+};
 const horizontalCubeOrientations = ["front", "right", "back", "left"];
 const visibleCubeFaces = {
   iso: ["front", "right", "bottom"],
@@ -28,19 +38,22 @@ const visibleCubeFaces = {
   top: ["top", "front", "right"],
   bottom: ["bottom", "front", "right"],
 };
+let cubeDrag = null;
+let suppressCubeClick = false;
 
-function setCamera(orbit) {
+function setCamera(orbit, radius) {
   if (!activeModel) {
     return;
   }
 
+  const cameraRadius = radius ?? activeModel.focus.radius;
   const target = activeModel.focus.target.map((coordinate) => `${coordinate}m`).join(" ");
   const minimumRadius = Math.max(activeModel.focus.radius * 0.1, 0.01);
   const maximumRadius = activeModel.focus.radius * 2;
   viewer.setAttribute("min-camera-orbit", `auto auto ${minimumRadius}m`);
   viewer.setAttribute("max-camera-orbit", `auto auto ${maximumRadius}m`);
   viewer.cameraTarget = target;
-  viewer.cameraOrbit = `${orbit} ${activeModel.focus.radius}m`;
+  viewer.cameraOrbit = `${orbit} ${cameraRadius}m`;
   viewer.fieldOfView = "auto";
   viewer.jumpCameraToGoal();
   document.querySelectorAll("[data-orbit]").forEach((button) => {
@@ -49,6 +62,8 @@ function setCamera(orbit) {
   const orientation =
     Object.keys(cubeOrbitByOrientation).find((key) => cubeOrbitByOrientation[key] === orbit) ?? "iso";
   viewCube.dataset.orientation = orientation;
+  viewCubeRotator.style.transform = "";
+  viewCube.classList.remove("is-dragging");
   viewCube.querySelectorAll("[data-view-orientation]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.viewOrientation === orientation));
     button.style.pointerEvents = visibleCubeFaces[orientation].includes(button.dataset.viewOrientation)
@@ -79,6 +94,111 @@ function zoomCamera(factor) {
   const nextRadius = Math.min(maximumRadius, Math.max(minimumRadius, radius * factor));
   viewer.cameraOrbit = `${theta} ${phi} ${nextRadius}m`;
   viewer.jumpCameraToGoal();
+}
+
+function normalizeAngle(angle) {
+  return ((angle % 360) + 360) % 360;
+}
+
+function snapCubeOrientation(theta, phi) {
+  if (phi <= 45) {
+    return "top";
+  }
+  if (phi >= 135) {
+    return "bottom";
+  }
+
+  const horizontalIndex = Math.round(normalizeAngle(theta) / 90) % horizontalCubeOrientations.length;
+  return horizontalCubeOrientations[horizontalIndex];
+}
+
+function handleCubePointerDown(event) {
+  if ((event.pointerType === "mouse" && event.button !== 0) || !activeModel) {
+    return;
+  }
+  if (event.target.closest(".view-cube-step")) {
+    return;
+  }
+
+  const [thetaValue, phiValue, radiusValue] = viewer.cameraOrbit.trim().split(/\s+/);
+  const theta = Number.parseFloat(thetaValue);
+  const phi = Number.parseFloat(phiValue);
+  if (!Number.isFinite(theta) || !Number.isFinite(phi)) {
+    return;
+  }
+
+  const currentRadius = Number.parseFloat(radiusValue);
+  const radius = Number.isFinite(currentRadius) ? currentRadius : activeModel.focus.radius;
+  const [rotationX, rotationY] =
+    cubeAnglesByOrientation[viewCube.dataset.orientation] ?? cubeAnglesByOrientation.iso;
+  const captureTarget = event.target.closest(".view-cube-face") ?? viewCube;
+  cubeDrag = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    startTheta: theta,
+    startPhi: phi,
+    startRadius: radius,
+    startRotationX: rotationX,
+    startRotationY: rotationY,
+    theta,
+    phi,
+    moved: false,
+    captureTarget,
+  };
+  captureTarget.setPointerCapture(event.pointerId);
+}
+
+function handleCubePointerMove(event) {
+  if (!cubeDrag || event.pointerId !== cubeDrag.pointerId) {
+    return;
+  }
+
+  const deltaX = event.clientX - cubeDrag.startX;
+  const deltaY = event.clientY - cubeDrag.startY;
+  if (!cubeDrag.moved && Math.hypot(deltaX, deltaY) < 4) {
+    return;
+  }
+
+  cubeDrag.moved = true;
+  event.preventDefault();
+  viewCube.classList.add("is-dragging");
+  viewCube.dataset.orientation = "dragging";
+
+  const rotationX = cubeDrag.startRotationX - deltaY * 0.6;
+  const rotationY = cubeDrag.startRotationY - deltaX * 0.6;
+  viewCubeRotator.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+
+  cubeDrag.theta = normalizeAngle(cubeDrag.startTheta + deltaX * 0.6);
+  cubeDrag.phi = Math.min(180, Math.max(0, cubeDrag.startPhi + deltaY * 0.6));
+  viewer.cameraOrbit = `${cubeDrag.theta}deg ${cubeDrag.phi}deg ${cubeDrag.startRadius}m`;
+  viewer.jumpCameraToGoal();
+  document.querySelectorAll("[data-orbit]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+  });
+}
+
+function handleCubePointerEnd(event) {
+  if (!cubeDrag || event.pointerId !== cubeDrag.pointerId) {
+    return;
+  }
+
+  const drag = cubeDrag;
+  cubeDrag = null;
+  if (drag.captureTarget.hasPointerCapture(event.pointerId)) {
+    drag.captureTarget.releasePointerCapture(event.pointerId);
+  }
+
+  if (!drag.moved) {
+    return;
+  }
+
+  suppressCubeClick = true;
+  const orientation = snapCubeOrientation(drag.theta, drag.phi);
+  setCamera(cubeOrbitByOrientation[orientation], drag.startRadius);
+  window.setTimeout(() => {
+    suppressCubeClick = false;
+  }, 0);
 }
 
 function setSelectedModel(model, selectedButton) {
@@ -241,6 +361,24 @@ document.querySelectorAll("[data-orbit]").forEach((button) => {
     setCamera(button.dataset.orbit);
   });
 });
+
+viewCube.addEventListener("pointerdown", handleCubePointerDown);
+viewCube.addEventListener("pointermove", handleCubePointerMove);
+viewCube.addEventListener("pointerup", handleCubePointerEnd);
+viewCube.addEventListener("pointercancel", handleCubePointerEnd);
+viewCube.addEventListener(
+  "click",
+  (event) => {
+    if (!suppressCubeClick) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressCubeClick = false;
+  },
+  true,
+);
 
 viewCube.querySelectorAll("[data-view-step]").forEach((button) => {
   button.addEventListener("click", () => {
