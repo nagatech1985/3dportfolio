@@ -389,67 +389,20 @@ model-viewer {
 .view-cube-control {
   position: absolute;
   z-index: 3;
-  top: 16px;
-  right: 16px;
+  top: 12px;
+  left: 12px;
   display: grid;
   justify-items: center;
-  gap: 5px;
-  width: 122px;
+  gap: 7px;
+  width: 96px;
   pointer-events: none;
-}
-
-.view-cube-label {
-  color: #64746b;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-}
-
-.view-cube-heading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.view-cube-home {
-  display: grid;
-  width: 22px;
-  height: 22px;
-  padding: 3px;
-  place-items: center;
-  border: 1px solid #b9c9bd;
-  border-radius: 7px;
-  background: rgb(255 255 255 / 94%);
-  color: #456b5b;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.view-cube-home svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-
-.view-cube-home:hover,
-.view-cube-home:focus-visible {
-  outline: none;
-  border-color: #84aa91;
-  background: #e8f1e4;
-  color: var(--green-dark);
 }
 
 .view-cube {
   position: relative;
-  width: 116px;
-  height: 120px;
-  perspective: 420px;
+  width: 96px;
+  height: 100px;
+  perspective: 360px;
 }
 
 .view-cube-navigation {
@@ -459,9 +412,9 @@ model-viewer {
 
 .view-cube-rotator {
   position: relative;
-  width: 52px;
-  height: 52px;
-  margin: 34px auto;
+  width: 48px;
+  height: 48px;
+  margin: 26px auto;
   transform-style: preserve-3d;
   transition: transform 300ms ease;
 }
@@ -516,27 +469,27 @@ model-viewer {
 }
 
 .view-cube-face--front {
-  transform: translateZ(26px);
+  transform: translateZ(24px);
 }
 
 .view-cube-face--back {
-  transform: rotateY(180deg) translateZ(26px);
+  transform: rotateY(180deg) translateZ(24px);
 }
 
 .view-cube-face--right {
-  transform: rotateY(90deg) translateZ(26px);
+  transform: rotateY(90deg) translateZ(24px);
 }
 
 .view-cube-face--left {
-  transform: rotateY(-90deg) translateZ(26px);
+  transform: rotateY(-90deg) translateZ(24px);
 }
 
 .view-cube-face--top {
-  transform: rotateX(90deg) translateZ(26px);
+  transform: rotateX(90deg) translateZ(24px);
 }
 
 .view-cube-face--bottom {
-  transform: rotateX(-90deg) translateZ(26px);
+  transform: rotateX(-90deg) translateZ(24px);
 }
 
 .view-cube-face:hover,
@@ -565,22 +518,22 @@ model-viewer {
 
 .view-cube-step--up {
   top: 0;
-  left: 48px;
+  left: 38px;
 }
 
 .view-cube-step--left {
-  top: 50px;
+  top: 40px;
   left: 0;
 }
 
 .view-cube-step--right {
-  top: 50px;
+  top: 40px;
   right: 0;
 }
 
 .view-cube-step--down {
   bottom: 0;
-  left: 48px;
+  left: 38px;
 }
 
 .view-cube-step svg {
@@ -599,6 +552,46 @@ model-viewer {
   border-color: #84aa91;
   background: #e8f1e4;
   color: var(--green-dark);
+}
+
+.view-cube-tools {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  width: 34px;
+}
+
+.view-cube-tool {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  place-items: center;
+  border: 1px solid #d4d8dd;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 2px 5px rgb(22 37 45 / 16%);
+  color: #56636c;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.view-cube-tool svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.view-cube-tool:hover,
+.view-cube-tool:focus-visible {
+  outline: none;
+  border-color: #8cabbc;
+  background: #edf5f8;
+  color: #326d8c;
 }
 
 .loading-copy {

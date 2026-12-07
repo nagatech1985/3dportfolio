@@ -57,6 +57,30 @@ function setCamera(orbit) {
   });
 }
 
+function fitCamera() {
+  if (!activeModel) {
+    return;
+  }
+
+  const [theta, phi] = viewer.cameraOrbit.trim().split(/\s+/);
+  setCamera(`${theta} ${phi}`);
+}
+
+function zoomCamera(factor) {
+  if (!activeModel) {
+    return;
+  }
+
+  const [theta, phi, radiusValue] = viewer.cameraOrbit.trim().split(/\s+/);
+  const currentRadius = Number.parseFloat(radiusValue);
+  const radius = Number.isFinite(currentRadius) ? currentRadius : activeModel.focus.radius;
+  const minimumRadius = Math.max(activeModel.focus.radius * 0.1, 0.01);
+  const maximumRadius = activeModel.focus.radius * 2;
+  const nextRadius = Math.min(maximumRadius, Math.max(minimumRadius, radius * factor));
+  viewer.cameraOrbit = `${theta} ${phi} ${nextRadius}m`;
+  viewer.jumpCameraToGoal();
+}
+
 function setSelectedModel(model, selectedButton) {
   activeModel = model;
   modelList.querySelectorAll(".model-option").forEach((button) => {
@@ -235,6 +259,18 @@ viewCube.querySelectorAll("[data-view-step]").forEach((button) => {
           horizontalCubeOrientations.length;
     const nextOrientation = horizontalCubeOrientations[nextIndex];
     setCamera(cubeOrbitByOrientation[nextOrientation]);
+  });
+});
+
+document.querySelectorAll("[data-view-action]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (button.dataset.viewAction === "fit") {
+      fitCamera();
+    } else if (button.dataset.viewAction === "zoom-in") {
+      zoomCamera(0.8);
+    } else if (button.dataset.viewAction === "zoom-out") {
+      zoomCamera(1.25);
+    }
   });
 });
 

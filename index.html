@@ -100,12 +100,6 @@
                 loading="eager"
               ></model-viewer>
               <div class="view-cube-control">
-                <div class="view-cube-heading">
-                  <span class="view-cube-label">Vistas</span>
-                  <button class="view-cube-home" type="button" data-reset-view aria-label="Voltar à vista original" title="Voltar à vista original">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 7 6-5 6 5M4 6v8h8V6m-5 8v-4h2v4" /></svg>
-                  </button>
-                </div>
                 <div
                   class="view-cube"
                   id="view-cube"
@@ -221,6 +215,52 @@
                       </svg>
                     </button>
                   </div>
+                </div>
+                <div class="view-cube-tools" role="group" aria-label="Controles da câmera">
+                  <button
+                    class="view-cube-tool view-cube-home"
+                    type="button"
+                    data-reset-view
+                    aria-label="Voltar à vista original"
+                    title="Voltar à vista original"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="m2 7 6-5 6 5M4 6v8h8V6m-5 8v-4h2v4" />
+                    </svg>
+                  </button>
+                  <button
+                    class="view-cube-tool"
+                    type="button"
+                    data-view-action="fit"
+                    aria-label="Enquadrar modelo"
+                    title="Enquadrar modelo"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M5 2H2v3m9-3h3v3m0 6v3h-3m-6 0H2v-3M2 2l4 4m8-4-4 4m4 8-4-4m-8 4 4-4" />
+                    </svg>
+                  </button>
+                  <button
+                    class="view-cube-tool"
+                    type="button"
+                    data-view-action="zoom-in"
+                    aria-label="Aproximar"
+                    title="Aproximar"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 3v10M3 8h10" />
+                    </svg>
+                  </button>
+                  <button
+                    class="view-cube-tool"
+                    type="button"
+                    data-view-action="zoom-out"
+                    aria-label="Afastar"
+                    title="Afastar"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3 8h10" />
+                    </svg>
+                  </button>
                 </div>
               </div>
               <div class="loading-copy" id="loading-copy" aria-hidden="true">
