@@ -417,6 +417,10 @@ model-viewer {
   transition: none;
 }
 
+.view-cube.is-camera-following .view-cube-rotator {
+  transition: none;
+}
+
 .view-cube-navigation {
   position: absolute;
   inset: 0;
@@ -432,31 +436,31 @@ model-viewer {
 }
 
 .view-cube[data-orientation="iso"] .view-cube-rotator {
-  transform: rotateX(-24deg) rotateY(-35deg);
+  transform: rotateX(-30deg) rotateY(-47deg);
 }
 
 .view-cube[data-orientation="front"] .view-cube-rotator {
-  transform: rotateX(18deg) rotateY(-12deg);
+  transform: rotateX(-18deg) rotateY(-12deg);
 }
 
 .view-cube[data-orientation="back"] .view-cube-rotator {
-  transform: rotateX(18deg) rotateY(168deg);
+  transform: rotateX(-18deg) rotateY(168deg);
 }
 
 .view-cube[data-orientation="right"] .view-cube-rotator {
-  transform: rotateX(18deg) rotateY(-102deg);
+  transform: rotateX(-18deg) rotateY(-102deg);
 }
 
 .view-cube[data-orientation="left"] .view-cube-rotator {
-  transform: rotateX(18deg) rotateY(78deg);
+  transform: rotateX(-18deg) rotateY(78deg);
 }
 
 .view-cube[data-orientation="top"] .view-cube-rotator {
-  transform: rotateX(72deg) rotateY(-35deg);
+  transform: rotateX(-72deg) rotateY(-35deg);
 }
 
 .view-cube[data-orientation="bottom"] .view-cube-rotator {
-  transform: rotateX(-72deg) rotateY(-35deg);
+  transform: rotateX(72deg) rotateY(-35deg);
 }
 
 .view-cube-face {

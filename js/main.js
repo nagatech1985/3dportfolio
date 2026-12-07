@@ -20,13 +20,13 @@ const cubeOrbitByOrientation = {
   bottom: "0deg 180deg",
 };
 const cubeAnglesByOrientation = {
-  iso: [-24, -35],
-  front: [18, -12],
-  right: [18, -102],
-  back: [18, 168],
-  left: [18, 78],
-  top: [72, -35],
-  bottom: [-72, -35],
+  iso: [-30, -47],
+  front: [-18, -12],
+  right: [-18, -102],
+  back: [-18, 168],
+  left: [-18, 78],
+  top: [-72, -35],
+  bottom: [72, -35],
 };
 const horizontalCubeOrientations = ["front", "right", "back", "left"];
 const visibleCubeFaces = {
@@ -61,12 +61,28 @@ function setCamera(orbit, radius) {
   });
   const orientation =
     Object.keys(cubeOrbitByOrientation).find((key) => cubeOrbitByOrientation[key] === orbit) ?? "iso";
+  updateViewCubeOrientation(orientation, orientation, orientation !== "iso");
+}
+
+function getCurrentCameraOrbitInDegrees() {
+  const { theta, phi, radius } = viewer.getCameraOrbit();
+  return {
+    theta: (theta * 180) / Math.PI,
+    phi: (phi * 180) / Math.PI,
+    radius,
+  };
+}
+
+function updateViewCubeOrientation(orientation, visibleOrientation, isAligned = false) {
   viewCube.dataset.orientation = orientation;
   viewCubeRotator.style.transform = "";
-  viewCube.classList.remove("is-dragging");
+  viewCube.classList.remove("is-dragging", "is-camera-following");
   viewCube.querySelectorAll("[data-view-orientation]").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.viewOrientation === orientation));
-    button.style.pointerEvents = visibleCubeFaces[orientation].includes(button.dataset.viewOrientation)
+    button.setAttribute(
+      "aria-pressed",
+      String(isAligned && button.dataset.viewOrientation === visibleOrientation),
+    );
+    button.style.pointerEvents = visibleCubeFaces[visibleOrientation].includes(button.dataset.viewOrientation)
       ? "auto"
       : "none";
   });
@@ -77,8 +93,8 @@ function fitCamera() {
     return;
   }
 
-  const [theta, phi] = viewer.cameraOrbit.trim().split(/\s+/);
-  setCamera(`${theta} ${phi}`);
+  const { theta, phi } = getCurrentCameraOrbitInDegrees();
+  setCamera(`${theta}deg ${phi}deg`);
 }
 
 function zoomCamera(factor) {
@@ -86,13 +102,12 @@ function zoomCamera(factor) {
     return;
   }
 
-  const [theta, phi, radiusValue] = viewer.cameraOrbit.trim().split(/\s+/);
-  const currentRadius = Number.parseFloat(radiusValue);
+  const { theta, phi, radius: currentRadius } = getCurrentCameraOrbitInDegrees();
   const radius = Number.isFinite(currentRadius) ? currentRadius : activeModel.focus.radius;
   const minimumRadius = Math.max(activeModel.focus.radius * 0.1, 0.01);
   const maximumRadius = activeModel.focus.radius * 2;
   const nextRadius = Math.min(maximumRadius, Math.max(minimumRadius, radius * factor));
-  viewer.cameraOrbit = `${theta} ${phi} ${nextRadius}m`;
+  viewer.cameraOrbit = `${theta}deg ${phi}deg ${nextRadius}m`;
   viewer.jumpCameraToGoal();
 }
 
@@ -112,6 +127,46 @@ function snapCubeOrientation(theta, phi) {
   return horizontalCubeOrientations[horizontalIndex];
 }
 
+function cubeRotationForCamera(theta, phi) {
+  const rotationX = phi <= 90 ? -72 + phi * 0.6 : -18 + (phi - 90);
+  const rotationY = -theta - 12;
+  return [rotationX, rotationY];
+}
+
+function angularDistance(first, second) {
+  return Math.abs((((first - second + 540) % 360) + 360) % 360 - 180);
+}
+
+function syncViewCubeToCamera() {
+  const { theta, phi } = getCurrentCameraOrbitInDegrees();
+  if (!Number.isFinite(theta) || !Number.isFinite(phi)) {
+    return;
+  }
+
+  const orientation = snapCubeOrientation(theta, phi);
+  const [targetTheta, targetPhi] = cubeOrbitByOrientation[orientation]
+    .split(/\s+/)
+    .map(Number.parseFloat);
+  const isAligned =
+    orientation === "top"
+      ? phi <= 2
+      : orientation === "bottom"
+        ? phi >= 178
+        : Math.abs(phi - targetPhi) <= 2 &&
+          angularDistance(normalizeAngle(theta), normalizeAngle(targetTheta)) <= 2;
+  updateViewCubeOrientation("manual", orientation, isAligned);
+  const [rotationX, rotationY] = cubeRotationForCamera(theta, phi);
+  viewCubeRotator.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+  viewCube.classList.add("is-camera-following");
+
+  document.querySelectorAll("[data-orbit]").forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String(isAligned && button.dataset.orbit === cubeOrbitByOrientation[orientation]),
+    );
+  });
+}
+
 function handleCubePointerDown(event) {
   if ((event.pointerType === "mouse" && event.button !== 0) || !activeModel) {
     return;
@@ -120,17 +175,16 @@ function handleCubePointerDown(event) {
     return;
   }
 
-  const [thetaValue, phiValue, radiusValue] = viewer.cameraOrbit.trim().split(/\s+/);
-  const theta = Number.parseFloat(thetaValue);
-  const phi = Number.parseFloat(phiValue);
+  const { theta, phi, radius } = getCurrentCameraOrbitInDegrees();
   if (!Number.isFinite(theta) || !Number.isFinite(phi)) {
     return;
   }
 
-  const currentRadius = Number.parseFloat(radiusValue);
-  const radius = Number.isFinite(currentRadius) ? currentRadius : activeModel.focus.radius;
+  const cameraRadius = Number.isFinite(radius) ? radius : activeModel.focus.radius;
   const [rotationX, rotationY] =
-    cubeAnglesByOrientation[viewCube.dataset.orientation] ?? cubeAnglesByOrientation.iso;
+    viewCube.dataset.orientation === "manual"
+      ? cubeRotationForCamera(theta, phi)
+      : cubeAnglesByOrientation[viewCube.dataset.orientation] ?? cubeAnglesByOrientation.iso;
   const captureTarget = event.target.closest(".view-cube-face") ?? viewCube;
   cubeDrag = {
     pointerId: event.pointerId,
@@ -138,7 +192,7 @@ function handleCubePointerDown(event) {
     startY: event.clientY,
     startTheta: theta,
     startPhi: phi,
-    startRadius: radius,
+    startRadius: cameraRadius,
     startRotationX: rotationX,
     startRotationY: rotationY,
     theta,
@@ -165,7 +219,7 @@ function handleCubePointerMove(event) {
   viewCube.classList.add("is-dragging");
   viewCube.dataset.orientation = "dragging";
 
-  const rotationX = cubeDrag.startRotationX - deltaY * 0.6;
+  const rotationX = cubeDrag.startRotationX + deltaY * 0.6;
   const rotationY = cubeDrag.startRotationY - deltaX * 0.6;
   viewCubeRotator.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
 
@@ -288,6 +342,12 @@ viewer.addEventListener("load", () => {
   viewerState.classList.add("is-ready");
   viewerState.classList.remove("is-error");
   loadingCopy.classList.add("is-hidden");
+});
+
+viewer.addEventListener("camera-change", (event) => {
+  if (event.detail?.source === "user-interaction" && activeModel && !cubeDrag) {
+    syncViewCubeToCamera();
+  }
 });
 
 viewer.addEventListener("error", () => {
