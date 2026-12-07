@@ -43,21 +43,27 @@ const visibleCubeFaces = {
 let cubeDrag = null;
 let suppressCubeClick = false;
 
-function setCamera(orbit, radius) {
+function setCamera(orbit, radius, smooth = false) {
   if (!activeModel) {
     return;
   }
 
   const cameraRadius = radius ?? activeModel.focus.radius;
   const target = activeModel.focus.target.map((coordinate) => `${coordinate}m`).join(" ");
-  const minimumRadius = Math.max(activeModel.focus.radius * 0.1, 0.01);
-  const maximumRadius = activeModel.focus.radius * 2;
-  viewer.setAttribute("min-camera-orbit", `auto auto ${minimumRadius}m`);
-  viewer.setAttribute("max-camera-orbit", `auto auto ${maximumRadius}m`);
+  const minimumOrbit = `auto auto ${Math.max(activeModel.focus.radius * 0.1, 0.01)}m`;
+  const maximumOrbit = `auto auto ${activeModel.focus.radius * 2}m`;
+  if (viewer.getAttribute("min-camera-orbit") !== minimumOrbit) {
+    viewer.setAttribute("min-camera-orbit", minimumOrbit);
+  }
+  if (viewer.getAttribute("max-camera-orbit") !== maximumOrbit) {
+    viewer.setAttribute("max-camera-orbit", maximumOrbit);
+  }
   viewer.cameraTarget = target;
   viewer.cameraOrbit = `${orbit} ${cameraRadius}m`;
   viewer.fieldOfView = "auto";
-  viewer.jumpCameraToGoal();
+  if (!smooth) {
+    viewer.jumpCameraToGoal();
+  }
   document.querySelectorAll("[data-orbit]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.orbit === orbit));
   });
@@ -482,7 +488,7 @@ autoRotateButton.addEventListener("click", () => {
 });
 
 document.querySelectorAll("[data-reset-view]").forEach((button) => {
-  button.addEventListener("click", () => setCamera("35deg 70deg"));
+  button.addEventListener("click", () => setCamera("35deg 70deg", undefined, true));
 });
 
 function updateFullscreenButton() {
