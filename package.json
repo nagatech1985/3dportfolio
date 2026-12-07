@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "start": "node scripts/dev-server.js",
     "models:generate": "node scripts/generate-models.js",
     "models:watch": "node scripts/watch-models.js"
   }

@@ -76,15 +76,24 @@ function scheduleUpdate(fileName) {
   settleTimer = setTimeout(() => waitForStableFiles("", 0, 0), 500);
 }
 
-const watcher = fs.watch(modelsDirectory, (eventType, fileName) => {
-  scheduleUpdate(fileName);
-});
+function startWatching() {
+  const watcher = fs.watch(modelsDirectory, (eventType, fileName) => {
+    scheduleUpdate(fileName);
+  });
 
-watcher.on("error", (error) => {
-  console.error("Erro ao monitorar a pasta models:", error);
-  watcher.close();
-  process.exitCode = 1;
-});
+  watcher.on("error", (error) => {
+    console.error("Erro ao monitorar a pasta models:", error);
+    watcher.close();
+    process.exitCode = 1;
+  });
 
-console.log(`Monitorando arquivos .glb em ${modelsDirectory}`);
-regenerate();
+  console.log(`Monitorando arquivos .glb em ${modelsDirectory}`);
+  regenerate();
+  return watcher;
+}
+
+if (require.main === module) {
+  startWatching();
+}
+
+module.exports = startWatching;
