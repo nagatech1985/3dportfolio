@@ -1,0 +1,212 @@
+# Ateliê 3D
+
+Visualizador web de modelos 3D em formato GLB. O projeto oferece uma lista de
+modelos disponíveis, seleção para pré-visualização e controles para explorar o
+modelo por diferentes ângulos.
+
+## Requisitos
+
+- Node.js e npm instalados.
+- Navegador moderno com suporte a WebGL.
+- Conexão com a internet para carregar o componente `model-viewer`, o Bootstrap
+  e as fontes externas usadas pela interface.
+
+O projeto não possui dependências npm para instalar: o servidor e as ferramentas
+de geração usam módulos nativos do Node.js. O `model-viewer`, o Bootstrap e as
+fontes são carregados pelo navegador a partir de CDNs.
+
+## Iniciar o site
+
+Na raiz do repositório, execute:
+
+```powershell
+npm start
+```
+
+O comando inicia o servidor local e o monitoramento da pasta `models`. Abra no
+navegador o endereço exibido no terminal; por padrão:
+
+```text
+http://127.0.0.1:3000
+```
+
+Mantenha o terminal aberto enquanto estiver usando o site. Para encerrar o
+servidor e o monitoramento, pressione `Ctrl+C`.
+
+> Abra o endereço HTTP local, não o arquivo `index.html` diretamente. Ao abrir
+> a página como `file:///...`, não há um processo Node.js para observar a pasta
+> e gerar a lista automaticamente.
+
+### Alterar a porta
+
+Se a porta padrão já estiver em uso, defina `PORT` antes de iniciar. No
+PowerShell:
+
+```powershell
+$env:PORT = "3001"
+npm start
+```
+
+Nesse exemplo, abra `http://127.0.0.1:3001`. A porta deve ser um número inteiro
+entre 1 e 65535.
+
+## Adicionar ou remover modelos
+
+1. Copie um arquivo `.glb` para a pasta `models` na raiz do projeto.
+2. Deixe a cópia terminar. O monitor aguarda o arquivo estabilizar antes de
+   processá-lo.
+3. Com `npm start` em execução, o manifesto é regenerado automaticamente e a
+   lista na página é atualizada em alguns segundos.
+4. Selecione o novo modelo na lista para carregá-lo no visualizador.
+
+Não é necessário editar `models.json` nem executar um comando manual para cada
+modelo. O navegador consulta o manifesto a cada três segundos; quando o seu
+conteúdo muda, a interface atualiza a lista. O modelo selecionado permanece
+selecionado se ainda existir. Caso ele tenha sido removido, a interface escolhe
+outro modelo disponível.
+
+São considerados arquivos regulares cuja extensão seja `.glb`, sem distinção
+entre maiúsculas e minúsculas. Subpastas, arquivos `.gltf` e outros formatos não
+são adicionados à lista.
+
+O nome exibido é obtido do nome do arquivo sem a extensão, substituindo `_` e
+`-` por espaços. Por exemplo, `Minha_Peca.glb` aparece como “Minha Peca”. A
+lista é ordenada pelo nome, considerando a localidade `pt-BR`.
+
+## Formato e validação dos modelos
+
+Os modelos devem ser arquivos **GLB 2.0** válidos. O gerador lê o bloco JSON do
+GLB e precisa encontrar uma cena principal, nós e limites de posição (`min` e
+`max`) nos accessors das geometrias para calcular o enquadramento inicial.
+
+Se um arquivo estiver incompleto, corrompido ou não tiver a estrutura esperada,
+o gerador registra a falha no terminal e mantém o manifesto anterior. Verifique
+se a cópia terminou e se o arquivo pode ser aberto em uma ferramenta compatível
+com glTF/GLB; depois substitua ou copie novamente o arquivo para gerar a lista.
+
+## Comandos disponíveis
+
+| Comando | O que faz |
+| --- | --- |
+| `npm start` | Inicia o servidor local e observa `models`. É o fluxo recomendado para usar o site e atualizar a lista automaticamente. |
+| `npm run models:generate` | Lê os modelos existentes e gera `models.json` uma vez. Útil para atualizar o manifesto manualmente ou diagnosticar um modelo. |
+| `npm run models:watch` | Observa `models` e regenera o manifesto, sem iniciar o servidor do site. Use quando já houver outro servidor HTTP servindo os arquivos. |
+
+O servidor local e o monitor podem ser usados separadamente, mas, no uso normal,
+`npm start` já inicia ambos.
+
+## Como a atualização automática funciona
+
+1. `scripts/dev-server.js` inicia o monitor e serve os arquivos do repositório
+   em `127.0.0.1`, na porta configurada.
+2. `scripts/watch-models.js` observa a pasta `models`. Eventos de arquivos `.glb`
+   iniciam uma espera curta; o monitor compara nome, tamanho e data de
+   modificação para evitar processar um arquivo enquanto ele ainda está sendo
+   copiado.
+3. Quando os arquivos ficam estáveis, o monitor chama
+   `scripts/generate-models.js`.
+4. O gerador encontra os arquivos `.glb`, extrai o nome e calcula os dados de
+   enquadramento. Em seguida, grava a lista completa em `models.json`.
+5. `js/main.js` busca `models.json` ao iniciar e a cada três segundos, sem usar
+   cache. Quando detecta uma lista diferente, atualiza os botões de seleção.
+6. Ao selecionar um modelo, a interface define o arquivo como origem do
+   componente `<model-viewer>`.
+
+O manifesto contém uma entrada por arquivo, com:
+
+- `file`: nome do arquivo `.glb`, usado para carregar o modelo;
+- `name`: nome legível mostrado na lista;
+- `focus.target`: ponto central usado como alvo da câmera;
+- `focus.radius`: distância de referência para enquadramento e limites de zoom.
+
+Para calcular o enquadramento, o gerador transforma os limites das geometrias
+pela matriz de cada nó e combina os limites resultantes da cena. Superfícies
+planas identificadas como `plane`, `ground`, `floor`, `piso` ou `chão` são
+excluídas do foco quando há outras geometrias apropriadas. O raio resultante
+também é limitado a um valor mínimo para evitar enquadramentos inválidos.
+
+## Controles do visualizador
+
+- **Lista de modelos:** seleciona qual modelo carregar.
+- **Arrastar sobre o modelo:** gira a câmera.
+- **Roda do mouse ou gesto de pinça:** aproxima ou afasta.
+- **3D, Topo e Lado:** seleciona ângulos predefinidos.
+- **Cubo de orientação:** seleciona as vistas frontal, traseira, laterais,
+  superior e inferior. Também pode ser arrastado; os botões ao redor giram a
+  vista ou a levam para cima e para baixo.
+- **Enquadrar modelo:** reposiciona o enquadramento considerando o modelo
+  selecionado.
+- **Aproximar e Afastar:** ajusta o zoom dentro dos limites calculados para o
+  modelo.
+- **Girar automaticamente:** alterna a rotação automática.
+- **Restaurar visualização:** volta ao ângulo inicial.
+- **Tela cheia:** expande ou fecha a área do visualizador.
+
+Em dispositivos móveis, arraste para girar e use dois dedos para aproximar ou
+afastar.
+
+## Estrutura do projeto
+
+```text
+.
+├── css/
+│   └── styles.css              # Layout, responsividade e estilos da interface
+├── js/
+│   └── main.js                 # Lista, seleção, câmera e controles do visualizador
+├── models/                     # Arquivos GLB disponíveis
+├── scripts/
+│   ├── dev-server.js           # Servidor HTTP local e inicialização do monitor
+│   ├── generate-models.js      # Geração de models.json e cálculo do foco
+│   └── watch-models.js         # Monitoramento de alterações na pasta models
+├── index.html                  # Estrutura da página
+├── models.json                 # Manifesto gerado dos modelos
+└── package.json                # Comandos npm do projeto
+```
+
+`models.json` é um arquivo gerado. Com o monitor em execução, evite editá-lo
+manualmente: suas alterações serão substituídas na próxima geração.
+
+## Solução de problemas
+
+### A página não abre
+
+- Confirme que `npm start` continua em execução no terminal.
+- Acesse o endereço HTTP exibido pelo servidor, normalmente
+  `http://127.0.0.1:3000`.
+- Se a porta estiver ocupada, tente outra usando a variável `PORT`.
+
+### O modelo não aparece na lista
+
+- Confirme que o arquivo está diretamente na pasta `models` e tem extensão
+  `.glb`.
+- Confirme que o terminal de `npm start` continua aberto e procure mensagens de
+  erro do monitor ou do gerador.
+- Aguarde a cópia do arquivo terminar e alguns segundos para a geração e a
+  atualização da página.
+- Para diagnosticar manualmente, pare o processo atual com `Ctrl+C` e execute
+  `npm run models:generate`. O comando informa se algum arquivo não passou na
+  validação.
+
+### O modelo aparece, mas não carrega no visualizador
+
+- Confira se o arquivo GLB está íntegro e compatível com glTF 2.0.
+- Verifique no terminal se houve erro ao ler o GLB ou calcular os limites da
+  cena.
+- Confirme que o navegador tem acesso à internet para carregar
+  `model-viewer` e os recursos externos da interface.
+
+### O site abre, mas fontes ou estilos externos estão ausentes
+
+Bootstrap e as fontes são carregados de CDNs. Sem conexão com a internet, esses
+recursos podem não estar disponíveis; os arquivos locais da aplicação continuam
+sendo servidos pelo servidor local.
+
+## Uso em hospedagem
+
+`npm start` é um servidor de desenvolvimento local, limitado a `127.0.0.1`; não
+é um servidor de produção e não aceita conexões de outros dispositivos da rede.
+Em uma hospedagem estática, os arquivos do projeto, os modelos e um
+`models.json` atualizado precisam ser publicados juntos. Para detectar
+inclusões feitas diretamente no disco de um servidor remoto, é necessário
+configurar um processo de monitoramento nesse servidor ou integrar a geração do
+manifesto ao processo de publicação.
