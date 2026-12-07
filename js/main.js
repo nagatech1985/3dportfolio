@@ -1,8 +1,10 @@
 const viewer = document.querySelector("#model-viewer");
+const viewerStage = document.querySelector(".viewer-stage");
 const viewerState = document.querySelector("#viewer-state");
 const loadingCopy = document.querySelector("#loading-copy");
 const viewCube = document.querySelector("#view-cube");
 const viewCubeRotator = document.querySelector(".view-cube-rotator");
+const fullscreenButton = document.querySelector("#fullscreen");
 const autoRotateButton = document.querySelector("#auto-rotate");
 const modelList = document.querySelector("#model-list");
 const modelsCount = document.querySelector("#models-count");
@@ -483,18 +485,27 @@ document.querySelectorAll("[data-reset-view]").forEach((button) => {
   button.addEventListener("click", () => setCamera("35deg 70deg"));
 });
 
-document.querySelector("#fullscreen").addEventListener("click", async () => {
+function updateFullscreenButton() {
+  const isFullscreen = document.fullscreenElement === viewerStage;
+  const label = isFullscreen ? "Sair da tela cheia" : "Ativar tela cheia";
+  fullscreenButton.setAttribute("aria-label", label);
+  fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+  fullscreenButton.title = label;
+}
+
+fullscreenButton.addEventListener("click", async () => {
   try {
     if (document.fullscreenElement) {
       await document.exitFullscreen();
     } else {
-      await viewer.requestFullscreen();
+      await viewerStage.requestFullscreen();
     }
   } catch (error) {
     viewerState.textContent = "Tela cheia indisponível";
     viewerState.classList.add("is-error");
   }
 });
+document.addEventListener("fullscreenchange", updateFullscreenButton);
 
 loadModels();
 window.setInterval(loadModels, 3000);

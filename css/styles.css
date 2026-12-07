@@ -365,6 +365,14 @@ h1 {
   background-size: 32px 32px;
 }
 
+.viewer-stage:fullscreen {
+  background-color: #f8f9f5;
+}
+
+.viewer-stage:fullscreen model-viewer {
+  min-height: 0;
+}
+
 .viewer-stage::before {
   position: absolute;
   width: min(70%, 440px);
@@ -769,12 +777,6 @@ model-viewer {
   border-color: #d3e2d3;
   background: #f3f7ef;
   color: var(--green-dark);
-}
-
-.control-divider {
-  height: 1px;
-  margin: 17px 0;
-  background: var(--line);
 }
 
 .tip-card {
