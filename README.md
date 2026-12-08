@@ -33,6 +33,22 @@ http://127.0.0.1:3000
 Mantenha o terminal aberto enquanto estiver usando o site. Para encerrar o
 servidor e o monitoramento, pressione `Ctrl+C`.
 
+## Visualizar um arquivo GLB local
+
+Para abrir um modelo do seu computador sem adicioná-lo à biblioteca, inicie o
+servidor com `npm start` e acesse
+`http://127.0.0.1:3000/local-viewer.html`. Escolha um arquivo `.glb` ou
+arraste-o para a área de visualização. O arquivo é carregado no navegador por
+uma URL temporária local e não é enviado ao servidor. É necessária conexão com
+a internet para carregar o componente `model-viewer` usado pela página.
+
+Na página local, arraste o modelo para girar e use a roda do mouse ou a pinça
+para aproximar e afastar. Os botões oferecem somente as vistas ortogonais
+frontal, posterior, laterais direita e esquerda, superior e inferior, com
+transições suaves. **Home** restaura o enquadramento inicial; os botões de zoom
+e tela cheia controlam a visualização. A animação de instrução do dedo fica
+desativada nessa página.
+
 > Abra o endereço HTTP local, não o arquivo `index.html` diretamente. Ao abrir
 > a página como `file:///...`, não há um processo Node.js para observar a pasta
 > e gerar a lista automaticamente.
@@ -150,8 +166,10 @@ afastar.
 ```text
 .
 ├── css/
+│   ├── local-viewer.css        # Estilos da página para arquivos GLB locais
 │   └── styles.css              # Layout, responsividade e estilos da interface
 ├── js/
+│   ├── local-viewer.js         # Carregamento local de arquivos GLB
 │   └── main.js                 # Lista, seleção, câmera e controles do visualizador
 ├── models/                     # Arquivos GLB disponíveis
 ├── scripts/
@@ -159,6 +177,7 @@ afastar.
 │   ├── generate-models.js      # Geração de models.json e cálculo do foco
 │   └── watch-models.js         # Monitoramento de alterações na pasta models
 ├── index.html                  # Estrutura da página
+├── local-viewer.html           # Página para abrir arquivos GLB locais
 ├── models.json                 # Manifesto gerado dos modelos
 └── package.json                # Comandos npm do projeto
 ```
@@ -194,6 +213,14 @@ manualmente: suas alterações serão substituídas na próxima geração.
   cena.
 - Confirme que o navegador tem acesso à internet para carregar
   `model-viewer` e os recursos externos da interface.
+
+### O arquivo local não carrega
+
+- Confirme que selecionou um arquivo `.glb` válido e que o navegador oferece
+  suporte a WebGL.
+- Confirme que há conexão com a internet para carregar `model-viewer`.
+- Se o modelo da biblioteca funcionar, mas o arquivo local não, valide o GLB
+  em uma ferramenta compatível com glTF 2.0.
 
 ### O site abre, mas fontes ou estilos externos estão ausentes
 
