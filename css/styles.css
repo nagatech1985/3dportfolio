@@ -83,6 +83,34 @@ button {
   font-weight: 500;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.local-viewer-link {
+  padding: 8px 12px;
+  border: 1px solid rgb(43 117 99 / 24%);
+  border-radius: 999px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.local-viewer-link:hover {
+  border-color: var(--green);
+  background: rgb(43 117 99 / 6%);
+  color: var(--green-dark);
+}
+
+.local-viewer-link:focus-visible {
+  outline: 3px solid rgb(43 117 99 / 30%);
+  outline-offset: 3px;
+}
+
 .status-dot {
   width: 8px;
   height: 8px;
@@ -889,6 +917,11 @@ footer {
   }
 
   .topbar-note {
+    display: none;
+  }
+
+  .local-viewer-link {
+    padding: 7px 10px;
     font-size: 11px;
   }
 
