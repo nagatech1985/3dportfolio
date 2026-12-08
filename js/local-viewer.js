@@ -9,7 +9,14 @@ const fullscreenButton = document.querySelector("#fullscreen");
 const cameraButtons = document.querySelectorAll(
   ".orthographic-views button, .camera-tools button:not(#fullscreen)",
 );
+const displayModeButtons = [...document.querySelectorAll("[data-display-mode]")];
 let activeObjectUrl = null;
+let viewerModelReady = false;
+let displayMode = "rendered";
+let displayModeLoading = false;
+let displayModeRenderer = null;
+let displayModeRendererPromise = null;
+const objectUrlsToRevoke = new Set();
 
 function setCameraControlsDisabled(disabled) {
   cameraButtons.forEach((button) => {
@@ -17,7 +24,20 @@ function setCameraControlsDisabled(disabled) {
   });
 }
 
+function updateDisplayModeButtons() {
+  displayModeButtons.forEach((button) => {
+    button.disabled = !viewerModelReady || displayModeLoading;
+    button.setAttribute("aria-pressed", String(button.dataset.displayMode === displayMode));
+  });
+}
+
+function revokePendingObjectUrls() {
+  objectUrlsToRevoke.forEach((objectUrl) => URL.revokeObjectURL(objectUrl));
+  objectUrlsToRevoke.clear();
+}
+
 setCameraControlsDisabled(true);
+updateDisplayModeButtons();
 
 function formatFileSize(bytes) {
   if (bytes < 1024 * 1024) {
@@ -34,9 +54,14 @@ function loadFile(file) {
   }
 
   if (activeObjectUrl) {
-    URL.revokeObjectURL(activeObjectUrl);
+    if (displayModeLoading) {
+      objectUrlsToRevoke.add(activeObjectUrl);
+    } else {
+      URL.revokeObjectURL(activeObjectUrl);
+    }
   }
 
+  viewerModelReady = false;
   activeObjectUrl = URL.createObjectURL(file);
   viewer.src = activeObjectUrl;
   viewer.alt = `Modelo 3D: ${file.name}`;
@@ -45,6 +70,9 @@ function loadFile(file) {
   viewerStatus.textContent = "Carregando modelo...";
   emptyState.hidden = true;
   setCameraControlsDisabled(true);
+  document.querySelector("#alternate-renderer-canvas").hidden = true;
+  dropZone.dataset.displayMode = "rendered";
+  updateDisplayModeButtons();
 }
 
 fileInput.addEventListener("change", () => {
@@ -56,8 +84,13 @@ fileInput.addEventListener("change", () => {
 });
 
 viewer.addEventListener("load", () => {
+  viewerModelReady = true;
   viewerStatus.textContent = "Arraste para girar · role para aproximar";
   setCameraControlsDisabled(false);
+  updateDisplayModeButtons();
+  if (displayMode === "edges") {
+    void reloadEdgeDisplay();
+  }
 });
 
 viewer.addEventListener("camera-change", (event) => {
@@ -72,6 +105,8 @@ document.querySelectorAll("[data-orbit]").forEach((button) => {
   button.addEventListener("click", () => {
     viewer.cameraTarget = "auto";
     viewer.cameraOrbit = `${button.dataset.orbit} auto`;
+    viewer.jumpCameraToGoal();
+    displayModeRenderer?.syncCameraFromViewer();
     document.querySelectorAll("[data-orbit]").forEach((viewButton) => {
       viewButton.setAttribute("aria-pressed", String(viewButton === button));
     });
@@ -88,14 +123,112 @@ document.querySelectorAll("[data-zoom]").forEach((button) => {
     const factor = button.dataset.zoom === "in" ? 0.8 : 1.25;
     const nextRadius = Math.max(0.01, radius * factor);
     viewer.cameraOrbit = `${theta}rad ${phi}rad ${nextRadius}m`;
+    viewer.jumpCameraToGoal();
+    displayModeRenderer?.syncCameraFromViewer();
   });
 });
 
 document.querySelector("#home-view").addEventListener("click", () => {
   viewer.cameraTarget = "auto";
   viewer.cameraOrbit = "35deg 70deg auto";
+  viewer.jumpCameraToGoal();
+  displayModeRenderer?.syncCameraFromViewer();
   document.querySelectorAll("[data-orbit]").forEach((button) => {
     button.setAttribute("aria-pressed", "false");
+  });
+});
+
+function ensureDisplayModeRenderer() {
+  if (!displayModeRendererPromise) {
+    displayModeRendererPromise = import("./display-mode-renderer.js").then(
+      ({ createDisplayModeRenderer }) => {
+        displayModeRenderer = createDisplayModeRenderer({
+          viewer,
+          stage: dropZone,
+          canvas: document.querySelector("#alternate-renderer-canvas"),
+        });
+        return displayModeRenderer;
+      },
+    ).catch((error) => {
+      displayModeRendererPromise = null;
+      throw error;
+    });
+  }
+
+  return displayModeRendererPromise;
+}
+
+async function selectDisplayMode(mode) {
+  if (!viewerModelReady || displayModeLoading || mode === displayMode) {
+    return;
+  }
+
+  if (mode === "rendered") {
+    displayMode = mode;
+    displayModeRenderer?.setMode(mode);
+    viewerStatus.textContent = "Arraste para girar · role para aproximar";
+    updateDisplayModeButtons();
+    return;
+  }
+
+  displayModeLoading = true;
+  viewerStatus.textContent = "Preparando contornos das arestas...";
+  updateDisplayModeButtons();
+  try {
+    const renderer = await ensureDisplayModeRenderer();
+    await setEdgesForCurrentFile(renderer);
+    displayMode = mode;
+    viewerStatus.textContent = "Contornos das arestas ativos";
+  } catch (error) {
+    console.error("Erro ao ativar os contornos das arestas:", error);
+    displayMode = "rendered";
+    displayModeRenderer?.setMode("rendered");
+    viewerStatus.textContent = "Modo de contorno indisponível; exibição renderizada ativa.";
+  } finally {
+    displayModeLoading = false;
+    revokePendingObjectUrls();
+    updateDisplayModeButtons();
+  }
+}
+
+async function setEdgesForCurrentFile(renderer) {
+  let source;
+  do {
+    source = activeObjectUrl;
+    await renderer.setMode("edges", source);
+  } while (source !== activeObjectUrl);
+}
+
+async function reloadEdgeDisplay() {
+  if (displayMode !== "edges" || !activeObjectUrl) {
+    return;
+  }
+  if (displayModeLoading) {
+    return;
+  }
+
+  displayModeLoading = true;
+  viewerStatus.textContent = "Atualizando visualização...";
+  updateDisplayModeButtons();
+  try {
+    const renderer = await ensureDisplayModeRenderer();
+    await setEdgesForCurrentFile(renderer);
+    viewerStatus.textContent = "Contornos das arestas ativos";
+  } catch (error) {
+    console.error("Erro ao atualizar os contornos das arestas:", error);
+    displayMode = "rendered";
+    displayModeRenderer?.setMode("rendered");
+    viewerStatus.textContent = "Não foi possível atualizar o contorno; exibição renderizada ativa.";
+  } finally {
+    displayModeLoading = false;
+    revokePendingObjectUrls();
+    updateDisplayModeButtons();
+  }
+}
+
+displayModeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    void selectDisplayMode(button.dataset.displayMode);
   });
 });
 
@@ -125,7 +258,12 @@ viewer.addEventListener("error", () => {
   viewerStatus.textContent =
     "Não foi possível carregar o modelo. Verifique se o arquivo GLB é válido.";
   emptyState.hidden = false;
+  displayMode = "rendered";
+  viewerModelReady = false;
+  displayModeRenderer?.setMode("rendered");
   setCameraControlsDisabled(true);
+  displayModeLoading = false;
+  updateDisplayModeButtons();
 });
 
 for (const eventName of ["dragenter", "dragover"]) {
@@ -153,4 +291,5 @@ window.addEventListener("pagehide", () => {
   if (activeObjectUrl) {
     URL.revokeObjectURL(activeObjectUrl);
   }
+  revokePendingObjectUrls();
 });

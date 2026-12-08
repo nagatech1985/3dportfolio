@@ -183,6 +183,23 @@ h1 {
     radial-gradient(ellipse at center, #fff 0%, #f8f9f5 70%, #f2f4ee 100%);
 }
 
+#alternate-renderer-canvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#alternate-renderer-canvas[hidden] {
+  display: none;
+}
+
+.stage[data-display-mode="edges"] model-viewer {
+  visibility: hidden;
+}
+
 model-viewer {
   display: block;
   width: 100%;
@@ -265,6 +282,7 @@ model-viewer {
 }
 
 .orthographic-views,
+.display-mode-tools,
 .camera-tools {
   display: flex;
   align-items: center;
@@ -272,6 +290,7 @@ model-viewer {
 }
 
 .orthographic-views button,
+.display-mode-button,
 .camera-tools button {
   display: inline-flex;
   min-height: 38px;
@@ -290,12 +309,14 @@ model-viewer {
 }
 
 .orthographic-views button:hover,
+.display-mode-button:hover:not(:disabled),
 .camera-tools button:hover {
   border-color: #b6d0bc;
   color: var(--green);
 }
 
 .orthographic-views button:disabled,
+.display-mode-button:disabled,
 .camera-tools button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
@@ -304,6 +325,36 @@ model-viewer {
 .orthographic-views button[aria-pressed="true"] {
   border-color: #d3e2d3;
   background: #eef4e8;
+  color: var(--green);
+}
+
+.display-mode-tools {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #f5f7f2;
+}
+
+.display-mode-button {
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+}
+
+.display-mode-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.display-mode-button[aria-pressed="true"] {
+  border-color: #d3e2d3;
+  background: #fff;
   color: var(--green);
 }
 
@@ -332,6 +383,11 @@ model-viewer {
 .stage:fullscreen model-viewer {
   height: 100vh;
   min-height: 0;
+}
+
+.stage:fullscreen #alternate-renderer-canvas {
+  width: 100vw;
+  height: 100vh;
 }
 
 .viewer-footer {
@@ -407,6 +463,10 @@ model-viewer {
 
   .camera-tools {
     justify-content: flex-end;
+  }
+
+  .display-mode-tools {
+    align-self: flex-start;
   }
 
   .viewer-footer {

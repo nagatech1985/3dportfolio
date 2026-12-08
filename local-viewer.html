@@ -45,6 +45,7 @@
         </div>
 
         <div class="stage" id="drop-zone">
+          <canvas id="alternate-renderer-canvas" aria-label="Visualização alternativa do modelo 3D" hidden></canvas>
           <model-viewer
             id="model-viewer"
             alt="Modelo 3D do arquivo GLB selecionado"
@@ -71,6 +72,35 @@
               <button type="button" data-orbit="-90deg 90deg" aria-pressed="false">Lateral esquerdo</button>
               <button type="button" data-orbit="0deg 0deg" aria-pressed="false">Superior</button>
               <button type="button" data-orbit="0deg 180deg" aria-pressed="false">Inferior</button>
+            </div>
+            <div class="display-mode-tools" role="group" aria-label="Modo de exibição do modelo">
+              <button
+                class="display-mode-button"
+                type="button"
+                data-display-mode="rendered"
+                aria-label="Exibição renderizada"
+                aria-pressed="true"
+                title="Exibição renderizada"
+                disabled
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 2.75 8 4.5-8 4.5-8-4.5 8-4.5Z" fill="currentColor" fill-opacity=".14" />
+                  <path d="m4 7.25 8 4.5 8-4.5M4 7.25v9.5l8 4.5 8-4.5v-9.5M12 11.75v9.5" />
+                </svg>
+              </button>
+              <button
+                class="display-mode-button"
+                type="button"
+                data-display-mode="edges"
+                aria-label="Exibir contornos das arestas"
+                aria-pressed="false"
+                title="Exibir contornos das arestas"
+                disabled
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 2.75 8 4.5-8 4.5-8-4.5 8-4.5ZM4 7.25v9.5l8 4.5 8-4.5v-9.5M4 7.25l8 4.5 8-4.5M12 11.75v9.5" />
+                </svg>
+              </button>
             </div>
             <div class="camera-tools" role="group" aria-label="Ações da câmera">
               <button id="home-view" type="button" aria-label="Restaurar visualização inicial" title="Home">

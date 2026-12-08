@@ -72,11 +72,22 @@
               Procurando modelos...
             </p>
           </div>
-          <div class="model-list" id="model-list" role="group" aria-label="Selecione um modelo para visualizar"></div>
+          <div class="model-select-wrap">
+            <svg class="model-select-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12.2v8.4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            </svg>
+            <select class="model-select" id="model-select" aria-label="Selecione um modelo" disabled>
+              <option value="">Carregando modelos...</option>
+            </select>
+            <svg class="model-select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
         </section>
 
         <section class="workspace row g-3" aria-label="Área do visualizador 3D">
-          <article class="viewer-card col-12 col-lg-8">
+          <article class="viewer-card col-12">
             <div class="viewer-toolbar">
               <div class="viewer-title">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -84,10 +95,42 @@
                 </svg>
                 Pré-visualização
               </div>
-              <span class="viewer-state" id="viewer-state" role="status" aria-live="polite">Carregando modelo</span>
+              <div class="viewer-toolbar-actions">
+                <span class="viewer-state" id="viewer-state" role="status" aria-live="polite">Carregando modelo</span>
+                <div class="display-mode-controls" role="group" aria-label="Modo de exibição do modelo">
+                  <button
+                    class="display-mode-button"
+                    type="button"
+                    data-display-mode="rendered"
+                    aria-label="Exibição renderizada"
+                    aria-pressed="true"
+                    title="Exibição renderizada"
+                    disabled
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="m12 2.75 8 4.5-8 4.5-8-4.5 8-4.5Z" fill="currentColor" fill-opacity=".14" />
+                      <path d="m4 7.25v9.5l8 4.5 8-4.5v-9.5M4 7.25l8 4.5 8-4.5M12 11.75v9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <button
+                    class="display-mode-button"
+                    type="button"
+                    data-display-mode="edges"
+                    aria-label="Exibir contornos das arestas"
+                    aria-pressed="false"
+                    title="Exibir contornos das arestas"
+                    disabled
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="m12 2.75 8 4.5-8 4.5-8-4.5 8-4.5ZM4 7.25v9.5l8 4.5 8-4.5v-9.5M4 7.25l8 4.5 8-4.5M12 11.75v9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="viewer-stage">
+            <div class="viewer-stage" data-display-mode="rendered">
+              <canvas id="alternate-renderer-canvas" aria-label="Visualização alternativa do modelo 3D" hidden></canvas>
               <model-viewer
                 id="model-viewer"
                 alt="Modelo tridimensional interativo"
@@ -120,28 +163,6 @@
                     >
                       <svg viewBox="0 0 16 16" aria-hidden="true">
                         <path d="M8 12V4m-3 3 3-3 3 3" />
-                      </svg>
-                    </button>
-                    <button
-                      class="view-cube-step view-cube-step--left"
-                      type="button"
-                      data-view-step="previous"
-                      aria-label="Girar a vista para a esquerda"
-                      title="Girar para a esquerda"
-                    >
-                      <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M12 8H4m3-3L4 8l3 3" />
-                      </svg>
-                    </button>
-                    <button
-                      class="view-cube-step view-cube-step--right"
-                      type="button"
-                      data-view-step="next"
-                      aria-label="Girar a vista para a direita"
-                      title="Girar para a direita"
-                    >
-                      <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M4 8h8M9 5l3 3-3 3" />
                       </svg>
                     </button>
                     <div class="view-cube-rotator">
@@ -295,48 +316,22 @@
             </div>
           </article>
 
-          <aside class="sidebar col-12 col-lg-4" aria-label="Controles do modelo">
+          <aside class="sidebar col-12" aria-label="Controles do modelo">
             <section class="control-card">
               <div class="card-heading">
-                <p class="section-kicker">Personalize a visão</p>
-                <h2>Controles</h2>
+                <p class="section-kicker">Ângulos do modelo</p>
+                <h2>Vistas</h2>
               </div>
 
-              <span class="control-label">Ângulo da câmera</span>
-              <div class="view-options" role="group" aria-label="Ângulo da câmera">
-                <button class="view-button" type="button" data-orbit="35deg 70deg" aria-pressed="true">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-                  </svg>
-                  3D
-                </button>
-                <button class="view-button" type="button" data-orbit="0deg 0deg" aria-pressed="false">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                  </svg>
-                  Topo
-                </button>
-                <button class="view-button" type="button" data-orbit="90deg 90deg" aria-pressed="false">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M4 6h16M4 12h11M4 18h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                  </svg>
-                  Lado
-                </button>
+              <div class="view-options" role="group" aria-label="Vistas do modelo">
+                <button class="view-button" type="button" data-orbit="0deg 90deg" aria-pressed="false">Frontal</button>
+                <button class="view-button" type="button" data-orbit="180deg 90deg" aria-pressed="false">Posterior</button>
+                <button class="view-button" type="button" data-orbit="90deg 90deg" aria-pressed="false">Lateral direito</button>
+                <button class="view-button" type="button" data-orbit="-90deg 90deg" aria-pressed="false">Lateral esquerdo</button>
+                <button class="view-button" type="button" data-orbit="0deg 0deg" aria-pressed="false">Superior</button>
+                <button class="view-button" type="button" data-orbit="0deg 180deg" aria-pressed="false">Inferior</button>
+                <button class="view-button" type="button" data-orbit="35deg 70deg" aria-pressed="true">Isométrica</button>
               </div>
-
-              <button class="utility-button" id="auto-rotate" type="button" aria-pressed="false">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M20 7v5h-5M4.7 9a7.5 7.5 0 0 1 12.7-2L20 9M4 17v-5h5m10.3 3a7.5 7.5 0 0 1-12.7 2L4 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Girar automaticamente</span>
-              </button>
-              <button class="utility-button" id="reset-view" data-reset-view type="button">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M3 11a9 9 0 1 1 2.6 6.4M3 5v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Restaurar visualização</span>
-              </button>
-
             </section>
 
             <section class="tip-card" aria-label="Dica de navegação">

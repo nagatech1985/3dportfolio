@@ -46,8 +46,10 @@ Na página local, arraste o modelo para girar e use a roda do mouse ou a pinça
 para aproximar e afastar. Os botões oferecem somente as vistas ortogonais
 frontal, posterior, laterais direita e esquerda, superior e inferior, com
 transições suaves. **Home** restaura o enquadramento inicial; os botões de zoom
-e tela cheia controlam a visualização. A animação de instrução do dedo fica
-desativada nessa página.
+e tela cheia controlam a visualização. Os ícones de cubo alternam entre a
+exibição renderizada e os contornos das arestas; o modo de contorno carrega
+Three.js sob demanda e também precisa de conexão com a internet. A animação de
+instrução do dedo fica desativada nessa página.
 
 > Abra o endereço HTTP local, não o arquivo `index.html` diretamente. Ao abrir
 > a página como `file:///...`, não há um processo Node.js para observar a pasta
@@ -148,8 +150,10 @@ também é limitado a um valor mínimo para evitar enquadramentos inválidos.
 - **Roda do mouse ou gesto de pinça:** aproxima ou afasta.
 - **3D, Topo e Lado:** seleciona ângulos predefinidos.
 - **Cubo de orientação:** seleciona as vistas frontal, traseira, laterais,
-  superior e inferior. Também pode ser arrastado; os botões ao redor giram a
-  vista ou a levam para cima e para baixo.
+  superior e inferior. Também pode ser arrastado; os botões acima e abaixo
+  selecionam as vistas superior e inferior.
+- **Modo de exibição:** alterna entre a exibição renderizada e os contornos das
+  arestas do modelo.
 - **Enquadrar modelo:** reposiciona o enquadramento considerando o modelo
   selecionado.
 - **Aproximar e Afastar:** ajusta o zoom dentro dos limites calculados para o

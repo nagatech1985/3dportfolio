@@ -5,14 +5,21 @@ const loadingCopy = document.querySelector("#loading-copy");
 const viewCube = document.querySelector("#view-cube");
 const viewCubeRotator = document.querySelector(".view-cube-rotator");
 const fullscreenButton = document.querySelector("#fullscreen");
-const autoRotateButton = document.querySelector("#auto-rotate");
-const modelList = document.querySelector("#model-list");
+const modelSelect = document.querySelector("#model-select");
 const modelsCount = document.querySelector("#models-count");
 const selectedModelName = document.querySelector("#selected-model-name");
+const alternateRendererCanvas = document.querySelector("#alternate-renderer-canvas");
+const displayModeButtons = [...document.querySelectorAll("[data-display-mode]")];
 let activeModel = null;
+let availableModels = [];
 let currentManifest = "";
 let loadingModels = false;
 let lastManifestError = "";
+let viewerModelReady = false;
+let displayMode = "rendered";
+let displayModeLoading = false;
+let displayModeRendererPromise = null;
+let displayModeRenderer = null;
 const cubeOrbitByOrientation = {
   front: "0deg 90deg",
   right: "90deg 90deg",
@@ -43,6 +50,115 @@ const visibleCubeFaces = {
 let cubeDrag = null;
 let suppressCubeClick = false;
 
+function updateDisplayModeControls() {
+  displayModeButtons.forEach((button) => {
+    button.disabled = !viewerModelReady || displayModeLoading;
+    button.setAttribute("aria-pressed", String(button.dataset.displayMode === displayMode));
+  });
+  modelSelect.disabled =
+    availableModels.length === 0 || !viewerModelReady || displayModeLoading;
+}
+
+function resizeAlternateRenderer() {
+  displayModeRenderer?.resize();
+}
+
+function syncAlternateCameraFromViewer() {
+  displayModeRenderer?.syncCameraFromViewer();
+}
+
+async function ensureAlternateRenderer() {
+  if (!displayModeRendererPromise) {
+    displayModeRendererPromise = import("./display-mode-renderer.js").then(
+      ({createDisplayModeRenderer}) => {
+        displayModeRenderer = createDisplayModeRenderer({
+          viewer,
+          stage: viewerStage,
+          canvas: alternateRendererCanvas,
+          onCameraChange: () => syncViewCubeToCamera(),
+        });
+        return displayModeRenderer;
+      },
+    );
+  }
+
+  try {
+    return await displayModeRendererPromise;
+  } catch (error) {
+    displayModeRendererPromise = null;
+    throw error;
+  }
+}
+
+async function applyAlternateDisplayMode(mode) {
+  const renderer = await ensureAlternateRenderer();
+  const source = `./models/${encodeURIComponent(activeModel.file)}`;
+  await renderer.setMode(mode, source);
+  displayMode = mode;
+  updateDisplayModeControls();
+}
+
+async function selectDisplayMode(mode) {
+  if (!viewerModelReady || displayModeLoading || mode === displayMode) {
+    return;
+  }
+
+  if (mode === "rendered") {
+    displayMode = mode;
+    viewerStage.dataset.displayMode = mode;
+    alternateRendererCanvas.hidden = true;
+    displayModeRenderer?.setMode(mode);
+    viewerState.textContent = "Modelo pronto";
+    viewerState.classList.remove("is-error");
+    updateDisplayModeControls();
+    return;
+  }
+
+  displayModeLoading = true;
+  loadingCopy.classList.remove("is-hidden");
+  updateDisplayModeControls();
+  try {
+    await applyAlternateDisplayMode(mode);
+    viewerState.textContent = "Modelo pronto";
+    viewerState.classList.remove("is-error");
+  } catch (error) {
+    restoreRenderedMode(error);
+  } finally {
+    displayModeLoading = false;
+    loadingCopy.classList.add("is-hidden");
+    updateDisplayModeControls();
+  }
+}
+
+function restoreRenderedMode(error) {
+  console.error("Erro ao ativar o modo de exibição:", error);
+  displayMode = "rendered";
+  viewerStage.dataset.displayMode = displayMode;
+  alternateRendererCanvas.hidden = true;
+  displayModeRenderer?.setMode("rendered");
+  viewerState.textContent = "Modo de exibição indisponível";
+  viewerState.classList.add("is-error");
+  updateDisplayModeControls();
+}
+
+async function reloadAlternateDisplay() {
+  const mode = displayMode;
+  displayModeLoading = true;
+  loadingCopy.classList.remove("is-hidden");
+  updateDisplayModeControls();
+  try {
+    if (displayMode === mode) {
+      await applyAlternateDisplayMode(mode);
+    }
+  } catch (error) {
+    restoreRenderedMode(error);
+  } finally {
+    displayModeLoading = false;
+    loadingCopy.classList.add("is-hidden");
+    updateDisplayModeControls();
+  }
+}
+
 function setCamera(orbit, radius, smooth = false) {
   if (!activeModel) {
     return;
@@ -70,6 +186,7 @@ function setCamera(orbit, radius, smooth = false) {
   const orientation =
     Object.keys(cubeOrbitByOrientation).find((key) => cubeOrbitByOrientation[key] === orbit) ?? "iso";
   updateViewCubeOrientation(orientation, orientation, orientation !== "iso");
+  syncAlternateCameraFromViewer();
 }
 
 function getCurrentCameraOrbitInDegrees() {
@@ -117,6 +234,7 @@ function zoomCamera(factor) {
   const nextRadius = Math.min(maximumRadius, Math.max(minimumRadius, radius * factor));
   viewer.cameraOrbit = `${theta}deg ${phi}deg ${nextRadius}m`;
   viewer.jumpCameraToGoal();
+  syncAlternateCameraFromViewer();
 }
 
 function normalizeAngle(angle) {
@@ -235,6 +353,7 @@ function handleCubePointerMove(event) {
   cubeDrag.phi = Math.min(180, Math.max(0, cubeDrag.startPhi + deltaY * 0.6));
   viewer.cameraOrbit = `${cubeDrag.theta}deg ${cubeDrag.phi}deg ${cubeDrag.startRadius}m`;
   viewer.jumpCameraToGoal();
+  syncAlternateCameraFromViewer();
   document.querySelectorAll("[data-orbit]").forEach((button) => {
     button.setAttribute("aria-pressed", "false");
   });
@@ -263,47 +382,18 @@ function handleCubePointerEnd(event) {
   }, 0);
 }
 
-function setSelectedModel(model, selectedButton) {
+function setSelectedModel(model) {
   activeModel = model;
-  modelList.querySelectorAll(".model-option").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button === selectedButton));
-  });
+  viewerModelReady = false;
+  updateDisplayModeControls();
+  modelSelect.value = model.file;
 
   viewerState.textContent = "Carregando modelo";
   viewerState.classList.remove("is-ready", "is-error");
   loadingCopy.classList.remove("is-hidden");
   selectedModelName.textContent = model.name;
   viewer.alt = `Modelo tridimensional: ${model.name}`;
-  autoRotateButton.setAttribute("aria-pressed", "false");
-  autoRotateButton.classList.remove("is-active");
-  viewer.removeAttribute("auto-rotate");
   viewer.src = `./models/${encodeURIComponent(model.file)}`;
-}
-
-function createModelOption(model) {
-  const button = document.createElement("button");
-  const icon = document.createElement("span");
-  const copy = document.createElement("span");
-  const name = document.createElement("span");
-  const hint = document.createElement("span");
-
-  button.className = "model-option";
-  button.type = "button";
-  button.setAttribute("aria-pressed", "false");
-  icon.className = "model-option-icon";
-  icon.setAttribute("aria-hidden", "true");
-  icon.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12.2v8.4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
-  copy.className = "model-option-copy";
-  name.className = "model-option-name";
-  name.textContent = model.name;
-  hint.className = "model-option-hint";
-  hint.textContent = "Selecionar para pré-visualizar";
-  copy.append(name, hint);
-  button.append(icon, copy);
-  button.addEventListener("click", () => setSelectedModel(model, button));
-
-  return button;
 }
 
 function displayModels(models) {
@@ -311,14 +401,18 @@ function displayModels(models) {
   const countText = `${models.length} modelo${models.length === 1 ? "" : "s"} encontrado${models.length === 1 ? "" : "s"}`;
   modelsCount.textContent = countText;
   modelsCount.classList.remove("is-error");
-  modelList.replaceChildren();
+  modelSelect.replaceChildren();
 
   if (models.length === 0) {
-    const emptyMessage = document.createElement("p");
-    emptyMessage.className = "model-empty";
-    emptyMessage.textContent = "Nenhum arquivo .glb foi encontrado na pasta models.";
-    modelList.append(emptyMessage);
+    availableModels = [];
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "Nenhum modelo encontrado";
+    modelSelect.append(emptyOption);
+    modelSelect.disabled = true;
     activeModel = null;
+    viewerModelReady = false;
+    updateDisplayModeControls();
     viewer.removeAttribute("src");
     selectedModelName.textContent = "Nenhum modelo disponível";
     viewerState.textContent = "Nenhum modelo encontrado";
@@ -327,29 +421,47 @@ function displayModels(models) {
     return;
   }
 
-  const options = models.map((model) => createModelOption(model));
-  modelList.append(...options);
+  availableModels = models;
+  models.forEach((model) => {
+    const option = document.createElement("option");
+    option.value = model.file;
+    option.textContent = model.name;
+    modelSelect.append(option);
+  });
+  modelSelect.disabled = false;
+
   const selectedModel =
     models.find((model) => model.file === previousModel?.file) ??
     models.find((model) => model.file.toLowerCase() === "montagem.glb") ??
     models[0];
-  const selectedButton = options[models.indexOf(selectedModel)];
+  modelSelect.value = selectedModel.file;
 
-  if (previousModel && JSON.stringify(previousModel) === JSON.stringify(selectedModel)) {
-    modelList.querySelectorAll(".model-option").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button === selectedButton));
-    });
+  if (!previousModel || JSON.stringify(previousModel) !== JSON.stringify(selectedModel)) {
+    setSelectedModel(selectedModel);
   } else {
-    setSelectedModel(selectedModel, selectedButton);
+    updateDisplayModeControls();
   }
 }
 
+modelSelect.addEventListener("change", () => {
+  const selectedModel = availableModels.find((model) => model.file === modelSelect.value);
+  if (selectedModel) {
+    setSelectedModel(selectedModel);
+  }
+});
+
 viewer.addEventListener("load", () => {
+  viewerModelReady = true;
   setCamera("35deg 70deg");
   viewerState.textContent = "Modelo pronto";
   viewerState.classList.add("is-ready");
   viewerState.classList.remove("is-error");
-  loadingCopy.classList.add("is-hidden");
+  updateDisplayModeControls();
+  if (displayMode === "rendered") {
+    loadingCopy.classList.add("is-hidden");
+  } else {
+    void reloadAlternateDisplay();
+  }
 });
 
 viewer.addEventListener("camera-change", (event) => {
@@ -359,9 +471,14 @@ viewer.addEventListener("camera-change", (event) => {
 });
 
 viewer.addEventListener("error", () => {
+  viewerModelReady = false;
+  displayMode = "rendered";
+  viewerStage.dataset.displayMode = displayMode;
+  alternateRendererCanvas.hidden = true;
   viewerState.textContent = "Não foi possível carregar";
   viewerState.classList.add("is-error");
   loadingCopy.classList.add("is-hidden");
+  updateDisplayModeControls();
 });
 
 async function loadModels() {
@@ -453,18 +570,7 @@ viewCube.querySelectorAll("[data-view-step]").forEach((button) => {
     const step = button.dataset.viewStep;
     if (step === "top" || step === "bottom") {
       setCamera(cubeOrbitByOrientation[step]);
-      return;
     }
-
-    const currentIndex = horizontalCubeOrientations.indexOf(viewCube.dataset.orientation);
-    const direction = step === "next" ? 1 : -1;
-    const nextIndex =
-      currentIndex === -1
-        ? 0
-        : (currentIndex + direction + horizontalCubeOrientations.length) %
-          horizontalCubeOrientations.length;
-    const nextOrientation = horizontalCubeOrientations[nextIndex];
-    setCamera(cubeOrbitByOrientation[nextOrientation]);
   });
 });
 
@@ -480,11 +586,10 @@ document.querySelectorAll("[data-view-action]").forEach((button) => {
   });
 });
 
-autoRotateButton.addEventListener("click", () => {
-  const isEnabled = autoRotateButton.getAttribute("aria-pressed") !== "true";
-  viewer.toggleAttribute("auto-rotate", isEnabled);
-  autoRotateButton.setAttribute("aria-pressed", String(isEnabled));
-  autoRotateButton.classList.toggle("is-active", isEnabled);
+displayModeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    void selectDisplayMode(button.dataset.displayMode);
+  });
 });
 
 document.querySelectorAll("[data-reset-view]").forEach((button) => {
@@ -511,7 +616,11 @@ fullscreenButton.addEventListener("click", async () => {
     viewerState.classList.add("is-error");
   }
 });
-document.addEventListener("fullscreenchange", updateFullscreenButton);
+document.addEventListener("fullscreenchange", () => {
+  updateFullscreenButton();
+  resizeAlternateRenderer();
+});
+window.addEventListener("resize", resizeAlternateRenderer);
 
 loadModels();
 window.setInterval(loadModels, 3000);

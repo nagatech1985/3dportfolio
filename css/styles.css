@@ -221,87 +221,62 @@ h1 {
   color: #a64e3c;
 }
 
-.model-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px;
+.model-select-wrap {
+  position: relative;
 }
 
-.model-option {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 15px;
-  border: 1px solid rgb(32 55 53 / 8%);
+.model-select {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 50px;
+  appearance: none;
+  border: 1px solid #e0e6dc;
   border-radius: 14px;
-  background: rgb(255 255 255 / 76%);
+  outline: none;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 8px 24px rgb(34 54 46 / 5%);
   color: var(--ink);
   cursor: pointer;
-  text-align: left;
+  font: 600 14px "DM Sans", sans-serif;
   transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
 
-.model-option:hover,
-.model-option:focus-visible {
+.model-select:hover:not(:disabled) {
   border-color: #b6d0bc;
-  outline: none;
-}
-
-.model-option[aria-pressed="true"] {
-  border-color: #b6d0bc;
-  background: #eef4e8;
-  box-shadow: inset 0 0 0 1px #d3e2d3;
-}
-
-.model-option-icon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 11px;
   background: white;
+  box-shadow: 0 10px 28px rgb(34 54 46 / 8%);
+}
+
+.model-select:focus-visible {
+  border-color: #83aa91;
+  box-shadow: 0 0 0 3px rgb(43 117 99 / 16%);
+}
+
+.model-select:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+
+.model-select-icon,
+.model-select-chevron {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 19px;
+  height: 19px;
   color: var(--green);
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 
-.model-option-icon svg {
-  width: 20px;
-  height: 20px;
+.model-select-icon {
+  left: 17px;
 }
 
-.model-option-copy {
-  min-width: 0;
-}
-
-.model-option-name,
-.model-option-hint {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.model-option-name {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.model-option-hint {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.model-empty {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 16px;
-  border: 1px dashed #d8ded5;
-  border-radius: 14px;
-  color: var(--muted);
-  font-size: 13px;
-  text-align: center;
+.model-select-chevron {
+  right: 17px;
+  color: #64746b;
 }
 
 .workspace {
@@ -378,6 +353,63 @@ h1 {
   background: #c65e4d;
 }
 
+.viewer-toolbar-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.display-mode-controls {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #f5f7f2;
+}
+
+.display-mode-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #66746d;
+  cursor: pointer;
+}
+
+.display-mode-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.display-mode-button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(34 54 46 / 12%);
+  color: var(--green-dark);
+}
+
+.display-mode-button:hover:not(:disabled) {
+  color: var(--green);
+}
+
+.display-mode-button:focus-visible {
+  outline: 2px solid rgb(43 117 99 / 55%);
+  outline-offset: 1px;
+}
+
+.display-mode-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .viewer-stage {
   position: relative;
   display: grid;
@@ -391,6 +423,23 @@ h1 {
     linear-gradient(90deg, rgb(54 89 73 / 4%) 1px, transparent 1px);
   background-position: center center;
   background-size: 32px 32px;
+}
+
+#alternate-renderer-canvas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#alternate-renderer-canvas[hidden] {
+  display: none;
+}
+
+.viewer-stage[data-display-mode="edges"] model-viewer {
+  visibility: hidden;
 }
 
 .viewer-stage:fullscreen {
@@ -573,16 +622,6 @@ model-viewer {
   left: 38px;
 }
 
-.view-cube-step--left {
-  top: 40px;
-  left: 0;
-}
-
-.view-cube-step--right {
-  top: 40px;
-  right: 0;
-}
-
 .view-cube-step--down {
   bottom: 0;
   left: 38px;
@@ -745,33 +784,27 @@ model-viewer {
 
 .view-options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin-bottom: 18px;
-}
-
-.view-button,
-.utility-button {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: white;
-  cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
 }
 
 .view-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
   color: #66746d;
-  font-size: 11px;
-  font-weight: 600;
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
 }
 
-.view-button:hover,
-.utility-button:hover {
+.view-button:hover {
   border-color: #b6d0bc;
   color: var(--green);
 }
@@ -779,31 +812,6 @@ model-viewer {
 .view-button[aria-pressed="true"] {
   border-color: #d3e2d3;
   background: #eef4e8;
-  color: var(--green-dark);
-}
-
-.view-button svg,
-.utility-button svg {
-  width: 15px;
-  height: 15px;
-}
-
-.utility-button {
-  width: 100%;
-  justify-content: flex-start;
-  padding: 0 12px;
-  color: #4e6259;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.utility-button + .utility-button {
-  margin-top: 8px;
-}
-
-.utility-button.is-active {
-  border-color: #d3e2d3;
-  background: #f3f7ef;
   color: var(--green-dark);
 }
 
@@ -942,6 +950,20 @@ footer {
 
   .viewer-card {
     min-height: 440px;
+  }
+
+  .viewer-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .viewer-toolbar-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 
   model-viewer {
