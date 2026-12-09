@@ -373,6 +373,15 @@ model-viewer {
   stroke-width: 1.7;
 }
 
+.camera-tools button[hidden] {
+  display: none;
+}
+
+.camera-tools button[aria-pressed="false"] .pause-icon,
+.camera-tools button[aria-pressed="true"] .play-icon {
+  display: none;
+}
+
 .stage:fullscreen {
   width: 100vw;
   height: 100vh;

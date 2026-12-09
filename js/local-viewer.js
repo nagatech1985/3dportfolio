@@ -6,12 +6,15 @@ const emptyState = document.querySelector("#empty-state");
 const viewerStatus = document.querySelector("#viewer-status");
 const dropZone = document.querySelector("#drop-zone");
 const fullscreenButton = document.querySelector("#fullscreen");
+const animationButton = document.querySelector("[data-animation-toggle]");
 const cameraButtons = document.querySelectorAll(
   ".orthographic-views button, .camera-tools button:not(#fullscreen)",
 );
 const displayModeButtons = [...document.querySelectorAll("[data-display-mode]")];
 let activeObjectUrl = null;
 let viewerModelReady = false;
+let animationAvailable = false;
+let animationPlaying = false;
 let displayMode = "rendered";
 let displayModeLoading = false;
 let displayModeRenderer = null;
@@ -29,6 +32,24 @@ function updateDisplayModeButtons() {
     button.disabled = !viewerModelReady || displayModeLoading;
     button.setAttribute("aria-pressed", String(button.dataset.displayMode === displayMode));
   });
+}
+
+function updateAnimationControl() {
+  animationButton.hidden = !viewerModelReady || !animationAvailable;
+  animationButton.disabled = !viewerModelReady || !animationAvailable;
+  const label = animationPlaying ? "Pausar animação" : "Reproduzir animação";
+  animationButton.setAttribute("aria-label", label);
+  animationButton.setAttribute("aria-pressed", String(animationPlaying));
+  animationButton.title = label;
+}
+
+function resetAnimationControl() {
+  if (animationPlaying) {
+    viewer.pause();
+  }
+  animationAvailable = false;
+  animationPlaying = false;
+  updateAnimationControl();
 }
 
 function revokePendingObjectUrls() {
@@ -61,6 +82,7 @@ function loadFile(file) {
     }
   }
 
+  resetAnimationControl();
   viewerModelReady = false;
   activeObjectUrl = URL.createObjectURL(file);
   viewer.src = activeObjectUrl;
@@ -85,8 +107,14 @@ fileInput.addEventListener("change", () => {
 
 viewer.addEventListener("load", () => {
   viewerModelReady = true;
+  animationAvailable = viewer.availableAnimations.length > 0;
+  animationPlaying = false;
+  if (animationAvailable) {
+    viewer.animationName = viewer.availableAnimations[0];
+  }
   viewerStatus.textContent = "Arraste para girar · role para aproximar";
   setCameraControlsDisabled(false);
+  updateAnimationControl();
   updateDisplayModeButtons();
   if (displayMode === "edges") {
     void reloadEdgeDisplay();
@@ -255,15 +283,31 @@ fullscreenButton.addEventListener("click", async () => {
 document.addEventListener("fullscreenchange", updateFullscreenButton);
 
 viewer.addEventListener("error", () => {
+  resetAnimationControl();
   viewerStatus.textContent =
     "Não foi possível carregar o modelo. Verifique se o arquivo GLB é válido.";
   emptyState.hidden = false;
   displayMode = "rendered";
   viewerModelReady = false;
+  updateAnimationControl();
   displayModeRenderer?.setMode("rendered");
   setCameraControlsDisabled(true);
   displayModeLoading = false;
   updateDisplayModeButtons();
+});
+
+animationButton.addEventListener("click", () => {
+  if (!viewerModelReady || !animationAvailable) {
+    return;
+  }
+
+  if (animationPlaying) {
+    viewer.pause();
+  } else {
+    viewer.play();
+  }
+  animationPlaying = !animationPlaying;
+  updateAnimationControl();
 });
 
 for (const eventName of ["dragenter", "dragover"]) {

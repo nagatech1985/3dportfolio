@@ -677,7 +677,21 @@ model-viewer {
   stroke-width: 1.5;
 }
 
-.view-cube-tool:hover,
+.view-cube-tool[hidden] {
+  display: none;
+}
+
+.view-cube-tool[aria-pressed="false"] .pause-icon,
+.view-cube-tool[aria-pressed="true"] .play-icon {
+  display: none;
+}
+
+.view-cube-tool:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.view-cube-tool:hover:not(:disabled),
 .view-cube-tool:focus-visible {
   outline: none;
   border-color: #8cabbc;

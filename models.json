@@ -1,5 +1,17 @@
 [
   {
+    "file": "basketball.glb",
+    "name": "basketball",
+    "focus": {
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "radius": 7.313429424082804
+    }
+  },
+  {
     "file": "Chave_de_Grifo.glb",
     "name": "Chave de Grifo",
     "focus": {
@@ -33,18 +45,6 @@
         1.9405499920248985
       ],
       "radius": 9.81557216728089
-    }
-  },
-  {
-    "file": "MONTAGEM_OLD_AMALGAMENT.glb",
-    "name": "MONTAGEM OLD AMALGAMENT",
-    "focus": {
-      "target": [
-        0.18138238124534373,
-        0.020274328580580377,
-        -0.09604651760545704
-      ],
-      "radius": 0.5460690250369006
     }
   },
   {
