@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Explore modelos 3D de forma interativa no Ateliê 3D."
+      content="Explore modelos 3D de forma interativa com a Nagatech."
     />
-    <title>Ateliê 3D — Visualizador de modelos</title>
+    <title>Nagatech — Visualizador de modelos</title>
+    <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -28,17 +29,19 @@
   </head>
   <body>
     <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="Ateliê 3D, início">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-              <path d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12.2v8.4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-            </svg>
-          </span>
-          <span>Ateliê 3D</span>
+      <header class="topbar" id="inicio">
+        <a class="brand" href="#inicio" aria-label="Nagatech, início">
+          <img class="brand-logo" src="img/Logo_identidade.png" alt="" />
+          <span>Nagatech</span>
         </a>
         <div class="topbar-actions">
+          <nav class="section-nav" aria-label="Navegação principal">
+            <a href="#inicio">Home</a>
+            <a href="#sobre">Sobre</a>
+            <a href="#servicos">Serviços</a>
+            <a href="#solucoes">Soluções</a>
+            <a href="#contato">Contato</a>
+          </nav>
           <div class="topbar-note"><span class="status-dot" aria-hidden="true"></span>Visualizador interativo</div>
           <a class="local-viewer-link" href="local-viewer.html">Abrir GLB local</a>
         </div>
@@ -392,9 +395,78 @@
             <div><strong>Pronto para explorar</strong><span>Funciona no computador e celular</span></div>
           </div>
         </section>
+
+        <section class="landing-section about-section" id="sobre" aria-labelledby="about-heading">
+          <div class="landing-section-heading">
+            <p class="section-kicker">Sobre a Nagatech</p>
+            <h2 id="about-heading">Ideias que ganham forma em 3D.</h2>
+          </div>
+          <p class="landing-section-copy">
+            A Nagatech transforma conceitos e produtos em experiências visuais interativas.
+            Explore cada detalhe, de qualquer ângulo, e apresente projetos de um jeito mais
+            próximo da realidade.
+          </p>
+        </section>
+
+        <section class="landing-section" id="servicos" aria-labelledby="services-heading">
+          <div class="landing-section-heading">
+            <p class="section-kicker">O que fazemos</p>
+            <h2 id="services-heading">Serviços</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-number" aria-hidden="true">01</span>
+              <h3>Modelagem 3D</h3>
+              <p>Modelos digitais criados para apresentar produtos, espaços e conceitos.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-number" aria-hidden="true">02</span>
+              <h3>Visualização interativa</h3>
+              <p>Experiências que permitem girar, aproximar e observar cada detalhe.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-number" aria-hidden="true">03</span>
+              <h3>Otimização de modelos</h3>
+              <p>Preparação de arquivos 3D para uma navegação fluida na web.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="landing-section solutions-section" id="solucoes" aria-labelledby="solutions-heading">
+          <div class="landing-section-heading">
+            <p class="section-kicker">Onde o 3D faz a diferença</p>
+            <h2 id="solutions-heading">Soluções</h2>
+          </div>
+          <div class="solution-list">
+            <article class="solution-item">
+              <h3>Produtos</h3>
+              <p>Apresente formas, acabamentos e detalhes em uma experiência que convida à exploração.</p>
+            </article>
+            <article class="solution-item">
+              <h3>Arquitetura e interiores</h3>
+              <p>Ajude a visualizar ambientes e propostas espaciais antes de saírem do projeto.</p>
+            </article>
+            <article class="solution-item">
+              <h3>Portfólios e projetos</h3>
+              <p>Dê contexto e profundidade ao seu trabalho com modelos que podem ser explorados.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="contact-section" id="contato" aria-labelledby="contact-heading">
+          <div>
+            <p class="section-kicker">Vamos criar juntos</p>
+            <h2 id="contact-heading">Contato</h2>
+            <p>
+              Tem um projeto em mente? Conheça o visualizador e explore novas possibilidades
+              para apresentar suas ideias em 3D.
+            </p>
+          </div>
+          <a class="contact-link" href="#models-heading">Conhecer o visualizador</a>
+        </section>
       </main>
 
-      <footer>Ateliê 3D · Visualização interativa de modelos</footer>
+      <footer>Nagatech · Visualização interativa de modelos</footer>
     </div>
 
     <script src="js/main.js"></script>

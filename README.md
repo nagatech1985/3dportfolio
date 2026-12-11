@@ -1,4 +1,4 @@
-# Ateliê 3D
+# Nagatech
 
 Visualizador web de modelos 3D em formato GLB. O projeto oferece uma lista de
 modelos disponíveis, seleção para pré-visualização e controles para explorar o

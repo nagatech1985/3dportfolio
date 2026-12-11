@@ -10,6 +10,7 @@ const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".glb": "model/gltf-binary",
   ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
@@ -79,5 +80,5 @@ watcher.on("error", () => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Ateliê 3D disponível em http://${host}:${port}`);
+  console.log(`Nagatech disponível em http://${host}:${port}`);
 });
