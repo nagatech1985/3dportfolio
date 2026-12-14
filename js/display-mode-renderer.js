@@ -8,6 +8,7 @@ export function createDisplayModeRenderer({viewer, stage, canvas, onCameraChange
   let meshes = [];
   let currentMode = "rendered";
   let syncingCamera = false;
+  let exposure = Number(viewer.exposure) || 1;
 
   function render() {
     if (renderer) {
@@ -124,6 +125,7 @@ export function createDisplayModeRenderer({viewer, stage, canvas, onCameraChange
         webgl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         webgl.outputColorSpace = THREE.SRGBColorSpace;
         webgl.toneMapping = THREE.ACESFilmicToneMapping;
+        webgl.toneMappingExposure = exposure;
         webgl.setClearColor(0x000000, 0);
 
         const scene = new THREE.Scene();
@@ -260,9 +262,22 @@ export function createDisplayModeRenderer({viewer, stage, canvas, onCameraChange
     render();
   }
 
+  function setExposure(value) {
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new RangeError("A intensidade da iluminação deve ser maior que zero.");
+    }
+
+    exposure = value;
+    if (renderer) {
+      renderer.webgl.toneMappingExposure = exposure;
+      render();
+    }
+  }
+
   return {
     resize,
     setMode,
     syncCameraFromViewer,
+    setExposure,
   };
 }

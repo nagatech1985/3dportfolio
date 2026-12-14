@@ -65,7 +65,7 @@
         </section>
 
         <section class="workspace row g-3" aria-label="Área do visualizador 3D">
-          <article class="viewer-card col-12">
+          <article class="viewer-card col-12 col-md-9">
             <div class="viewer-toolbar">
               <div class="viewer-title">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -123,6 +123,11 @@
                 interaction-prompt="auto"
                 loading="eager"
               ></model-viewer>
+              <div class="loading-copy" id="loading-copy" aria-hidden="true">
+                <span class="loading-spinner"></span>
+                Preparando visualização...
+              </div>
+            <div class="viewer-utility-bar">
               <div class="view-cube-control">
                 <div
                   class="view-cube"
@@ -293,9 +298,51 @@
                   </button>
                 </div>
               </div>
-              <div class="loading-copy" id="loading-copy" aria-hidden="true">
-                <span class="loading-spinner"></span>
-                Preparando visualização...
+            </div>
+              <details class="stage-view-menu">
+                <summary>Vistas</summary>
+                <div class="view-options" role="group" aria-label="Vistas do modelo">
+                  <button class="view-button" type="button" data-orbit="0deg 90deg" aria-pressed="false">Frontal</button>
+                  <button class="view-button" type="button" data-orbit="180deg 90deg" aria-pressed="false">Posterior</button>
+                  <button class="view-button" type="button" data-orbit="90deg 90deg" aria-pressed="false">Lateral direito</button>
+                  <button class="view-button" type="button" data-orbit="-90deg 90deg" aria-pressed="false">Lateral esquerdo</button>
+                  <button class="view-button" type="button" data-orbit="0deg 0deg" aria-pressed="false">Superior</button>
+                  <button class="view-button" type="button" data-orbit="0deg 180deg" aria-pressed="false">Inferior</button>
+                  <button class="view-button" type="button" data-orbit="35deg 70deg" aria-pressed="true">Isométrica</button>
+                </div>
+              </details>
+              <div class="stage-appearance-controls" role="group" aria-label="Ajustes de ambiente">
+                <div class="background-options" role="group" aria-label="Cor de fundo">
+                  <button class="background-button" type="button" data-background="#f3f5f7" aria-label="Fundo claro" title="Fundo claro" aria-pressed="true">
+                    <span class="background-swatch background-swatch--light"></span>
+                  </button>
+                  <button class="background-button" type="button" data-background="#dce5eb" aria-label="Fundo azulado" title="Fundo azulado" aria-pressed="false">
+                    <span class="background-swatch background-swatch--blue"></span>
+                  </button>
+                  <button class="background-button" type="button" data-background="#263238" aria-label="Fundo escuro" title="Fundo escuro" aria-pressed="false">
+                    <span class="background-swatch background-swatch--dark"></span>
+                  </button>
+                </div>
+                <div class="lighting-options" role="group" aria-label="Intensidade da iluminação">
+                  <button class="lighting-button" type="button" data-exposure="0.6" aria-label="Iluminação suave" title="Iluminação suave" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path class="bulb-glass" d="M12 3a6 6 0 0 0-3.7 10.7c.5.4.7.9.7 1.3h6c0-.5.2-.9.7-1.3A6 6 0 0 0 12 3Z" />
+                      <path d="M9 18h6m-5 3h4" />
+                    </svg>
+                  </button>
+                  <button class="lighting-button" type="button" data-exposure="1" aria-label="Iluminação média" title="Iluminação média" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path class="bulb-glass" d="M12 3a6 6 0 0 0-3.7 10.7c.5.4.7.9.7 1.3h6c0-.5.2-.9.7-1.3A6 6 0 0 0 12 3Z" />
+                      <path d="M9 18h6m-5 3h4" />
+                    </svg>
+                  </button>
+                  <button class="lighting-button" type="button" data-exposure="1.5" aria-label="Iluminação intensa" title="Iluminação intensa" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path class="bulb-glass" d="M12 3a6 6 0 0 0-3.7 10.7c.5.4.7.9.7 1.3h6c0-.5.2-.9.7-1.3A6 6 0 0 0 12 3Z" />
+                      <path d="M9 18h6m-5 3h4" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -310,24 +357,7 @@
             </div>
           </article>
 
-          <aside class="sidebar col-12" aria-label="Controles do modelo">
-            <section class="control-card">
-              <div class="card-heading">
-                <p class="section-kicker">Ângulos do modelo</p>
-                <h2>Vistas</h2>
-              </div>
-
-              <div class="view-options" role="group" aria-label="Vistas do modelo">
-                <button class="view-button" type="button" data-orbit="0deg 90deg" aria-pressed="false">Frontal</button>
-                <button class="view-button" type="button" data-orbit="180deg 90deg" aria-pressed="false">Posterior</button>
-                <button class="view-button" type="button" data-orbit="90deg 90deg" aria-pressed="false">Lateral direito</button>
-                <button class="view-button" type="button" data-orbit="-90deg 90deg" aria-pressed="false">Lateral esquerdo</button>
-                <button class="view-button" type="button" data-orbit="0deg 0deg" aria-pressed="false">Superior</button>
-                <button class="view-button" type="button" data-orbit="0deg 180deg" aria-pressed="false">Inferior</button>
-                <button class="view-button" type="button" data-orbit="35deg 70deg" aria-pressed="true">Isométrica</button>
-              </div>
-            </section>
-
+          <aside class="sidebar col-12 col-md-3" aria-label="Controles do modelo">
             <section class="tip-card" aria-label="Dica de navegação">
               <div class="tip-title">
                 <span class="tip-icon" aria-hidden="true">

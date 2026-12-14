@@ -191,8 +191,15 @@ h1 {
   position: relative;
   min-height: min(64vh, 620px);
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at center, #fff 0%, #faf6f5 70%, #f4efee 100%);
+  background: var(--viewer-background, #faf6f5);
+}
+
+.viewer-layout {
+  display: block;
+}
+
+.viewer-sidebar {
+  display: contents;
 }
 
 #alternate-renderer-canvas {
@@ -276,34 +283,28 @@ model-viewer {
 }
 
 .viewer-controls {
-  position: absolute;
-  z-index: 3;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px;
-  border: 1px solid rgb(235 229 228 / 90%);
-  border-radius: 14px;
-  background: rgb(255 255 255 / 94%);
-  box-shadow: 0 8px 24px rgb(34 54 46 / 10%);
-  backdrop-filter: blur(10px);
+  display: contents;
 }
 
 .orthographic-views,
 .display-mode-tools,
-.camera-tools {
+.camera-tools,
+.appearance-options {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
 
+.orthographic-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .orthographic-views button,
 .display-mode-button,
-.camera-tools button {
+.camera-tools button,
+.appearance-options button {
   display: inline-flex;
   min-height: 38px;
   align-items: center;
@@ -376,6 +377,170 @@ model-viewer {
   padding: 0;
 }
 
+.camera-tools {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px;
+  border: 1px solid rgb(235 229 228 / 90%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 8px 24px rgb(34 54 46 / 10%);
+  backdrop-filter: blur(8px);
+}
+
+.appearance-controls {
+  position: absolute;
+  z-index: 4;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px;
+  border: 1px solid rgb(235 229 228 / 90%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 8px 24px rgb(34 54 46 / 10%);
+  backdrop-filter: blur(8px);
+}
+
+.background-options,
+.lighting-options {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lighting-options {
+  padding-left: 7px;
+  border-left: 1px solid var(--line);
+}
+
+.background-button,
+.lighting-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: #655b5d;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.background-button:hover,
+.lighting-button:hover,
+.background-button[aria-pressed="true"],
+.lighting-button[aria-pressed="true"] {
+  border-color: #ecd0d0;
+  background: #f8e9e9;
+  color: var(--brand);
+}
+
+.background-swatch {
+  width: 19px;
+  height: 19px;
+  border: 1px solid rgb(41 36 38 / 25%);
+  border-radius: 50%;
+}
+
+.background-swatch--light {
+  background: #faf6f5;
+}
+
+.background-swatch--blue {
+  background: #dce5eb;
+}
+
+.background-swatch--dark {
+  background: #263238;
+}
+
+.lighting-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.lighting-button .bulb-glass {
+  fill: transparent;
+}
+
+.lighting-button[data-exposure="1"] .bulb-glass {
+  fill: currentColor;
+  fill-opacity: 0.4;
+}
+
+.lighting-button[data-exposure="1.5"] .bulb-glass {
+  fill: currentColor;
+  fill-opacity: 1;
+}
+
+.stage-view-menu {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+}
+
+.stage-view-menu summary {
+  min-width: 90px;
+  padding: 9px 13px;
+  border: 1px solid rgb(235 229 228 / 90%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 94%);
+  color: #655b5d;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  list-style: none;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.stage-view-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.stage-view-menu summary::after {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 3px 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.stage-view-menu[open] .orthographic-views {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(250px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid rgb(235 229 228 / 90%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 12px 30px rgb(34 54 46 / 18%);
+}
+
+.display-mode-tools {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+}
+
 .camera-tools svg {
   width: 17px;
   height: 17px;
@@ -399,7 +564,7 @@ model-viewer {
   width: 100vw;
   height: 100vh;
   min-height: 0;
-  background: #faf6f5;
+  background: var(--viewer-background, #faf6f5);
 }
 
 .stage:fullscreen model-viewer {
@@ -465,16 +630,8 @@ model-viewer {
     min-height: 340px;
   }
 
-  .viewer-controls {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 8px;
-    padding: 8px;
-  }
-
   .orthographic-views {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .orthographic-views button {
@@ -484,11 +641,24 @@ model-viewer {
   }
 
   .camera-tools {
-    justify-content: flex-end;
+    display: grid;
+    right: 8px;
+    bottom: 66px;
+    gap: 4px;
   }
 
-  .display-mode-tools {
-    align-self: flex-start;
+  .appearance-controls {
+    left: 8px;
+    bottom: 8px;
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .background-button,
+  .lighting-button {
+    width: 31px;
+    height: 31px;
+    padding: 5px;
   }
 
   .viewer-footer {
@@ -499,8 +669,7 @@ model-viewer {
 }
 
 .viewer-card,
-.drop-overlay,
-.viewer-controls {
+.drop-overlay {
   border-radius: 0;
   clip-path: polygon(
     0 0,

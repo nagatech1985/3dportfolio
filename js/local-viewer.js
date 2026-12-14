@@ -11,6 +11,8 @@ const cameraButtons = document.querySelectorAll(
   ".orthographic-views button, .camera-tools button:not(#fullscreen)",
 );
 const displayModeButtons = [...document.querySelectorAll("[data-display-mode]")];
+const backgroundButtons = [...document.querySelectorAll("[data-background]")];
+const exposureButtons = [...document.querySelectorAll("[data-exposure]")];
 let activeObjectUrl = null;
 let viewerModelReady = false;
 let animationAvailable = false;
@@ -138,6 +140,7 @@ document.querySelectorAll("[data-orbit]").forEach((button) => {
     document.querySelectorAll("[data-orbit]").forEach((viewButton) => {
       viewButton.setAttribute("aria-pressed", String(viewButton === button));
     });
+    button.closest(".stage-view-menu")?.removeAttribute("open");
   });
 });
 
@@ -163,6 +166,26 @@ document.querySelector("#home-view").addEventListener("click", () => {
   displayModeRenderer?.syncCameraFromViewer();
   document.querySelectorAll("[data-orbit]").forEach((button) => {
     button.setAttribute("aria-pressed", "false");
+  });
+});
+
+backgroundButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    dropZone.style.setProperty("--viewer-background", button.dataset.background);
+    backgroundButtons.forEach((backgroundButton) => {
+      backgroundButton.setAttribute("aria-pressed", String(backgroundButton === button));
+    });
+  });
+});
+
+exposureButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const exposure = Number(button.dataset.exposure);
+    viewer.exposure = exposure;
+    displayModeRenderer?.setExposure(exposure);
+    exposureButtons.forEach((exposureButton) => {
+      exposureButton.setAttribute("aria-pressed", String(exposureButton === button));
+    });
   });
 });
 

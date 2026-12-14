@@ -10,6 +10,8 @@ const modelSelect = document.querySelector("#model-select");
 const modelsCount = document.querySelector("#models-count");
 const alternateRendererCanvas = document.querySelector("#alternate-renderer-canvas");
 const displayModeButtons = [...document.querySelectorAll("[data-display-mode]")];
+const backgroundButtons = [...document.querySelectorAll("[data-background]")];
+const exposureButtons = [...document.querySelectorAll("[data-exposure]")];
 let activeModel = null;
 let availableModels = [];
 let currentManifest = "";
@@ -588,6 +590,7 @@ async function loadModels() {
 document.querySelectorAll("[data-orbit]").forEach((button) => {
   button.addEventListener("click", () => {
     setCamera(button.dataset.orbit);
+    button.closest(".stage-view-menu")?.removeAttribute("open");
   });
 });
 
@@ -638,6 +641,26 @@ displayModeButtons.forEach((button) => {
 
 document.querySelectorAll("[data-reset-view]").forEach((button) => {
   button.addEventListener("click", () => setCamera("35deg 70deg", undefined, true));
+});
+
+backgroundButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    viewerStage.style.setProperty("--viewer-background", button.dataset.background);
+    backgroundButtons.forEach((backgroundButton) => {
+      backgroundButton.setAttribute("aria-pressed", String(backgroundButton === button));
+    });
+  });
+});
+
+exposureButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const exposure = Number(button.dataset.exposure);
+    viewer.exposure = exposure;
+    displayModeRenderer?.setExposure(exposure);
+    exposureButtons.forEach((exposureButton) => {
+      exposureButton.setAttribute("aria-pressed", String(exposureButton === button));
+    });
+  });
 });
 
 function updateFullscreenButton() {

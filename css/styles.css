@@ -496,7 +496,7 @@ h1 {
   flex: 1;
   overflow: hidden;
   place-items: center;
-  background-color: #f3f5f7;
+  background-color: var(--viewer-background, #f3f5f7);
   background-image:
     linear-gradient(rgb(38 50 56 / 4%) 1px, transparent 1px),
     linear-gradient(90deg, rgb(38 50 56 / 4%) 1px, transparent 1px);
@@ -522,7 +522,7 @@ h1 {
 }
 
 .viewer-stage:fullscreen {
-  background-color: #f3f5f7;
+  background-color: var(--viewer-background, #f3f5f7);
 }
 
 .viewer-stage:fullscreen model-viewer {
@@ -821,6 +821,173 @@ model-viewer {
   border-top: 1px solid var(--line);
 }
 
+.viewer-utility-bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage-view-menu {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  right: 12px;
+}
+
+.stage-view-menu summary {
+  min-width: 90px;
+  padding: 9px 13px;
+  border: 1px solid rgb(38 50 56 / 10%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 94%);
+  color: #4e5e67;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  list-style: none;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.stage-view-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.stage-view-menu summary::after {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 3px 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.stage-view-menu[open] .view-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(250px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid rgb(38 50 56 / 10%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 12px 30px rgb(34 54 46 / 18%);
+}
+
+.stage-appearance-controls,
+.background-options,
+.lighting-options {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.stage-appearance-controls {
+  position: absolute;
+  z-index: 4;
+  bottom: 12px;
+  left: 12px;
+  padding: 7px;
+  border: 1px solid rgb(38 50 56 / 10%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 8px 24px rgb(34 54 46 / 12%);
+  backdrop-filter: blur(8px);
+}
+
+.background-options,
+.lighting-options {
+  gap: 4px;
+}
+
+.lighting-options {
+  padding-left: 7px;
+  border-left: 1px solid var(--line);
+}
+
+.background-button,
+.lighting-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 92%);
+  color: #5d6a71;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.background-button:hover,
+.lighting-button:hover,
+.background-button[aria-pressed="true"],
+.lighting-button[aria-pressed="true"] {
+  border-color: #b7d0e3;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.background-swatch {
+  width: 19px;
+  height: 19px;
+  border: 1px solid rgb(38 50 56 / 25%);
+  border-radius: 50%;
+}
+
+.background-swatch--light {
+  background: #f3f5f7;
+}
+
+.background-swatch--blue {
+  background: #dce5eb;
+}
+
+.background-swatch--dark {
+  background: #263238;
+}
+
+.lighting-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.lighting-button .bulb-glass {
+  fill: transparent;
+}
+
+.lighting-button[data-exposure="1"] .bulb-glass {
+  fill: currentColor;
+  fill-opacity: 0.4;
+}
+
+.lighting-button[data-exposure="1.5"] .bulb-glass {
+  fill: currentColor;
+  fill-opacity: 1;
+}
+
+@media (max-width: 560px) {
+  .stage-appearance-controls {
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .background-button,
+  .lighting-button {
+    width: 31px;
+    height: 31px;
+    padding: 5px;
+  }
+}
 .interaction-hint {
   display: flex;
   align-items: center;
@@ -1709,6 +1876,12 @@ footer {
 
   .demo-section {
     padding: 26px;
+  }
+}
+
+@media (min-width: 768px) {
+  .workspace .viewer-card {
+    align-self: start;
   }
 }
 
