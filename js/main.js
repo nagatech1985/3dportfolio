@@ -8,7 +8,6 @@ const fullscreenButton = document.querySelector("#fullscreen");
 const animationButton = document.querySelector("[data-animation-toggle]");
 const modelSelect = document.querySelector("#model-select");
 const modelsCount = document.querySelector("#models-count");
-const selectedModelName = document.querySelector("#selected-model-name");
 const alternateRendererCanvas = document.querySelector("#alternate-renderer-canvas");
 const displayModeButtons = [...document.querySelectorAll("[data-display-mode]")];
 let activeModel = null;
@@ -414,7 +413,6 @@ function setSelectedModel(model) {
   viewerState.textContent = "Carregando modelo";
   viewerState.classList.remove("is-ready", "is-error");
   loadingCopy.classList.remove("is-hidden");
-  selectedModelName.textContent = model.name;
   viewer.alt = `Modelo tridimensional: ${model.name}`;
   viewer.src = `./models/${encodeURIComponent(model.file)}`;
 }
@@ -439,7 +437,6 @@ function displayModels(models) {
     updateAnimationControl();
     updateDisplayModeControls();
     viewer.removeAttribute("src");
-    selectedModelName.textContent = "Nenhum modelo disponível";
     viewerState.textContent = "Nenhum modelo encontrado";
     viewerState.classList.add("is-error");
     loadingCopy.classList.add("is-hidden");

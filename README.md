@@ -1,8 +1,8 @@
 # Nagatech
 
-Visualizador web de modelos 3D em formato GLB. O projeto oferece uma lista de
-modelos disponíveis, seleção para pré-visualização e controles para explorar o
-modelo por diferentes ângulos.
+Site institucional da NAGATECH com demonstração interativa de modelos 3D em
+formato GLB. A página inicial apresenta os segmentos e produtos; a página
+`livedemo.html` reúne a seleção de modelos e os controles de visualização.
 
 ## Requisitos
 
@@ -29,6 +29,9 @@ navegador o endereço exibido no terminal; por padrão:
 ```text
 http://127.0.0.1:3000
 ```
+
+Use a seção **Demo** na página inicial ou acesse
+`http://127.0.0.1:3000/livedemo.html` para abrir o visualizador interativo.
 
 Mantenha o terminal aberto enquanto estiver usando o site. Para encerrar o
 servidor e o monitoramento, pressione `Ctrl+C`.
@@ -173,6 +176,8 @@ afastar.
 │   ├── local-viewer.css        # Estilos da página para arquivos GLB locais
 │   └── styles.css              # Layout, responsividade e estilos da interface
 ├── js/
+│   ├── anchor-scroll.js        # Navegação suave entre seções
+│   ├── contact-form.js        # Envio do formulário de contato
 │   ├── local-viewer.js         # Carregamento local de arquivos GLB
 │   └── main.js                 # Lista, seleção, câmera e controles do visualizador
 ├── models/                     # Arquivos GLB disponíveis
@@ -180,7 +185,8 @@ afastar.
 │   ├── dev-server.js           # Servidor HTTP local e inicialização do monitor
 │   ├── generate-models.js      # Geração de models.json e cálculo do foco
 │   └── watch-models.js         # Monitoramento de alterações na pasta models
-├── index.html                  # Estrutura da página
+├── index.html                  # Site institucional e apresentação dos produtos
+├── livedemo.html               # Demonstração interativa dos modelos 3D
 ├── local-viewer.html           # Página para abrir arquivos GLB locais
 ├── models.json                 # Manifesto gerado dos modelos
 └── package.json                # Comandos npm do projeto
