@@ -497,3 +497,16 @@ model-viewer {
     gap: 6px;
   }
 }
+
+.viewer-card,
+.drop-overlay,
+.viewer-controls {
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    0 100%
+  );
+}

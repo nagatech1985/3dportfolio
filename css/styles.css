@@ -1127,6 +1127,15 @@ model-viewer {
   margin-top: 20px;
 }
 
+.product-family-logo {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  background-color: var(--segment-color);
+  -webkit-mask: url("../img/nagatech-logo.svg") center / contain no-repeat;
+  mask: url("../img/nagatech-logo.svg") center / contain no-repeat;
+}
+
 .product-family h3 {
   min-height: 3.1em;
   margin-bottom: 15px;
@@ -1135,6 +1144,7 @@ model-viewer {
   font-size: 15px;
   font-weight: 800;
   line-height: 1.45;
+  text-align: center;
 }
 
 .product-family h3 span {
@@ -1889,4 +1899,32 @@ footer {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.intro,
+.intro-visual,
+.viewer-card,
+.control-card,
+.tip-card,
+.display-mode-controls,
+.info-item,
+.segment-card,
+.product-family,
+.about-section,
+.about-pillar,
+.value-card,
+.feature-card,
+.solution-item,
+.solution-reuse,
+.contact-section,
+.contact-form,
+.demo-section {
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    0 100%
+  );
 }
