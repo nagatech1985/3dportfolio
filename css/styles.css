@@ -7,6 +7,7 @@
   --red: #d92736;
   --green: #159b62;
   --blue: #1769aa;
+  --brand-hover: #2b76a8;
   --ink: var(--graphite);
   --muted: #5d6a71;
   --paper: #f3f5f7;
@@ -42,6 +43,7 @@ body {
 button {
   color: inherit;
   font: inherit;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .page-shell {
@@ -59,6 +61,7 @@ button {
   height: 88px;
   align-items: center;
   justify-content: space-between;
+  padding: 0 16px;
   border-bottom: 1px solid rgb(38 50 56 / 12%);
   background: rgb(255 255 255 / 96%);
   backdrop-filter: blur(14px);
@@ -116,6 +119,7 @@ button {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
   white-space: nowrap;
 }
 
@@ -1579,6 +1583,19 @@ model-viewer {
   color: white;
 }
 
+.intro .hero-contact-link:hover,
+.demo-section .local-viewer-link:hover,
+.contact-section .contact-submit:hover,
+.back-to-top:hover {
+  background: var(--brand-hover);
+  color: white;
+}
+
+.intro .hero-contact-link:hover,
+.demo-section .local-viewer-link:hover {
+  border-color: var(--brand-hover);
+}
+
 .back-to-top:focus-visible {
   outline: 3px solid rgb(23 105 170 / 35%);
   outline-offset: 3px;
@@ -1714,7 +1731,7 @@ footer {
     height: auto;
     min-height: 72px;
     flex-wrap: wrap;
-    padding-top: 8px;
+    padding: 8px 12px 0;
   }
 
   .topbar-actions {
