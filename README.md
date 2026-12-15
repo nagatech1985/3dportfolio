@@ -11,9 +11,9 @@ formato GLB. A página inicial apresenta os segmentos e produtos; a página
 - Conexão com a internet para carregar o componente `model-viewer`, o Bootstrap
   e as fontes externas usadas pela interface.
 
-O projeto não possui dependências npm para instalar: o servidor e as ferramentas
-de geração usam módulos nativos do Node.js. O `model-viewer`, o Bootstrap e as
-fontes são carregados pelo navegador a partir de CDNs.
+O plugin Static Forms da Cloudflare e o Wrangler são dependências npm do
+projeto. O `model-viewer`, o Bootstrap e as fontes são carregados pelo navegador
+a partir de CDNs.
 
 ## Iniciar o site
 
@@ -35,6 +35,23 @@ Use a seção **Demo** na página inicial ou acesse
 
 Mantenha o terminal aberto enquanto estiver usando o site. Para encerrar o
 servidor e o monitoramento, pressione `Ctrl+C`.
+
+## Testar o formulário Cloudflare
+
+O comando `npm start` serve as páginas para visualizar o site, mas não executa
+as Pages Functions. Para testar o envio do formulário localmente, instale as
+dependências e inicie o Wrangler:
+
+```powershell
+npm install
+npm run pages:dev
+```
+
+O formulário da página inicial é processado pelo plugin Static Forms em
+`functions/_middleware.js`. O plugin valida a solicitação e devolve uma resposta
+ao navegador; ele não armazena os dados nem envia e-mail. Para persistir as
+solicitações ou encaminhá-las à equipe, é necessário configurar um destino,
+como uma integração de e-mail ou um binding KV.
 
 ## Visualizar um arquivo GLB local
 
@@ -110,6 +127,7 @@ com glTF/GLB; depois substitua ou copie novamente o arquivo para gerar a lista.
 | Comando | O que faz |
 | --- | --- |
 | `npm start` | Inicia o servidor local e observa `models`. É o fluxo recomendado para usar o site e atualizar a lista automaticamente. |
+| `npm run pages:dev` | Inicia o Wrangler Pages localmente para testar as Pages Functions e o formulário Cloudflare. |
 | `npm run models:generate` | Lê os modelos existentes e gera `models.json` uma vez. Útil para atualizar o manifesto manualmente ou diagnosticar um modelo. |
 | `npm run models:watch` | Observa `models` e regenera o manifesto, sem iniciar o servidor do site. Use quando já houver outro servidor HTTP servindo os arquivos. |
 
@@ -174,6 +192,8 @@ afastar.
 
 ```text
 .
+├── functions/
+│   └── _middleware.js          # Plugin Static Forms e validação do formulário
 ├── models/                     # Arquivos GLB disponíveis
 ├── scripts/
 │   ├── dev-server.js           # Servidor HTTP local e inicialização do monitor
@@ -186,7 +206,7 @@ afastar.
 │   ├── img/                    # Imagens e logos
 │   ├── js/
 │   │   ├── anchor-scroll.js    # Navegação suave entre seções
-│   │   ├── contact-form.js     # Envio do formulário de contato
+│   │   ├── contact-form.js     # Envio assíncrono do formulário de contato
 │   │   ├── local-viewer.js     # Carregamento local de arquivos GLB
 │   │   └── main.js             # Lista, seleção, câmera e controles do visualizador
 │   ├── index.html              # Site institucional e apresentação dos produtos
@@ -195,7 +215,8 @@ afastar.
 ├── favicon.ico
 ├── favicon.svg
 ├── models.json                 # Manifesto gerado dos modelos
-└── package.json                # Comandos npm do projeto
+├── package.json                # Comandos npm e dependências do projeto
+└── package-lock.json           # Versões instaladas das dependências
 ```
 
 `models.json` é um arquivo gerado. Com o monitor em execução, evite editá-lo

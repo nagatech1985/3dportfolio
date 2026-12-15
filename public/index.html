@@ -353,11 +353,18 @@
           <form
             class="contact-form"
             id="contact-form"
-            action="/api/submit"
-            method="post"
-            
+            data-static-form-name="contact"
           >
-          
+            <div class="form-honeypot" aria-hidden="true">
+              <label for="contact-website">Website</label>
+              <input
+                id="contact-website"
+                type="text"
+                name="website"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
             <div class="form-grid">
               <label class="form-field">
                 Nome
@@ -434,8 +441,8 @@
               </label>
             </div>
             <button class="contact-link contact-submit" type="submit">Solicitar uma proposta</button>
-            <p class="form-hint">
-              Seu aplicativo de e-mail será aberto com a mensagem pronta para revisão e envio.
+            <p class="form-hint" id="contact-status" role="status" aria-live="polite">
+              Preencha os campos obrigatórios e envie sua solicitação.
             </p>
           </form>
         </section>
@@ -450,7 +457,7 @@
       </svg>
     </a>
 
-    <!--<script src="js/contact-form.js"></script>-->
+    <script src="js/contact-form.js"></script>
     <script src="js/anchor-scroll.js"></script>
   </body>
 </html>
