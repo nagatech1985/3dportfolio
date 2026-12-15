@@ -3,7 +3,8 @@ const http = require("node:http");
 const path = require("node:path");
 const startWatching = require("./watch-models");
 
-const root = path.resolve(__dirname, "..");
+const projectRoot = path.resolve(__dirname, "..");
+const publicDirectory = path.join(projectRoot, "public");
 const host = "127.0.0.1";
 const port = Number(process.env.PORT || 3000);
 const contentTypes = {
@@ -13,6 +14,7 @@ const contentTypes = {
   ".ico": "image/x-icon",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
   ".svg": "image/svg+xml",
 };
 
@@ -37,8 +39,21 @@ const server = http.createServer((request, response) => {
   }
 
   const requestedPath = pathname === "/" ? "/index.html" : pathname;
-  const filePath = path.resolve(root, `.${requestedPath}`);
-  const relativePath = path.relative(root, filePath);
+  const isModelAsset = requestedPath.startsWith("/models/");
+  const isProjectAsset =
+    requestedPath === "/models.json" ||
+    requestedPath === "/favicon.ico" ||
+    requestedPath === "/favicon.svg";
+  const baseDirectory = isModelAsset
+    ? path.join(projectRoot, "models")
+    : isProjectAsset
+      ? projectRoot
+      : publicDirectory;
+  const filePath = path.resolve(
+    baseDirectory,
+    isModelAsset ? `.${requestedPath.slice("/models".length)}` : `.${requestedPath}`,
+  );
+  const relativePath = path.relative(baseDirectory, filePath);
   if (
     relativePath === ".." ||
     relativePath.startsWith(`..${path.sep}`) ||

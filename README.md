@@ -118,8 +118,9 @@ O servidor local e o monitor podem ser usados separadamente, mas, no uso normal,
 
 ## Como a atualização automática funciona
 
-1. `scripts/dev-server.js` inicia o monitor e serve os arquivos do repositório
-   em `127.0.0.1`, na porta configurada.
+1. `scripts/dev-server.js` inicia o monitor e serve os arquivos de `public/`
+   em `127.0.0.1`, na porta configurada. O manifesto, os modelos e os ícones,
+   que permanecem na raiz do projeto, também são disponibilizados pelo servidor.
 2. `scripts/watch-models.js` observa a pasta `models`. Eventos de arquivos `.glb`
    iniciam uma espera curta; o monitor compara nome, tamanho e data de
    modificação para evitar processar um arquivo enquanto ele ainda está sendo
@@ -128,8 +129,9 @@ O servidor local e o monitor podem ser usados separadamente, mas, no uso normal,
    `scripts/generate-models.js`.
 4. O gerador encontra os arquivos `.glb`, extrai o nome e calcula os dados de
    enquadramento. Em seguida, grava a lista completa em `models.json`.
-5. `js/main.js` busca `models.json` ao iniciar e a cada três segundos, sem usar
-   cache. Quando detecta uma lista diferente, atualiza os botões de seleção.
+5. `public/js/main.js` busca `models.json` ao iniciar e a cada três segundos,
+   sem usar cache. Quando detecta uma lista diferente, atualiza os botões de
+   seleção.
 6. Ao selecionar um modelo, a interface define o arquivo como origem do
    componente `<model-viewer>`.
 
@@ -172,22 +174,26 @@ afastar.
 
 ```text
 .
-├── css/
-│   ├── local-viewer.css        # Estilos da página para arquivos GLB locais
-│   └── styles.css              # Layout, responsividade e estilos da interface
-├── js/
-│   ├── anchor-scroll.js        # Navegação suave entre seções
-│   ├── contact-form.js        # Envio do formulário de contato
-│   ├── local-viewer.js         # Carregamento local de arquivos GLB
-│   └── main.js                 # Lista, seleção, câmera e controles do visualizador
 ├── models/                     # Arquivos GLB disponíveis
 ├── scripts/
 │   ├── dev-server.js           # Servidor HTTP local e inicialização do monitor
 │   ├── generate-models.js      # Geração de models.json e cálculo do foco
 │   └── watch-models.js         # Monitoramento de alterações na pasta models
-├── index.html                  # Site institucional e apresentação dos produtos
-├── livedemo.html               # Demonstração interativa dos modelos 3D
-├── local-viewer.html           # Página para abrir arquivos GLB locais
+├── public/
+│   ├── css/
+│   │   ├── local-viewer.css    # Estilos da página para arquivos GLB locais
+│   │   └── styles.css          # Layout, responsividade e estilos da interface
+│   ├── img/                    # Imagens e logos
+│   ├── js/
+│   │   ├── anchor-scroll.js    # Navegação suave entre seções
+│   │   ├── contact-form.js     # Envio do formulário de contato
+│   │   ├── local-viewer.js     # Carregamento local de arquivos GLB
+│   │   └── main.js             # Lista, seleção, câmera e controles do visualizador
+│   ├── index.html              # Site institucional e apresentação dos produtos
+│   ├── livedemo.html           # Demonstração interativa dos modelos 3D
+│   └── local-viewer.html       # Página para abrir arquivos GLB locais
+├── favicon.ico
+├── favicon.svg
 ├── models.json                 # Manifesto gerado dos modelos
 └── package.json                # Comandos npm do projeto
 ```
