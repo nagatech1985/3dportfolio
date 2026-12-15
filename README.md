@@ -48,7 +48,7 @@ npm run pages:dev
 ```
 
 O formulário da página inicial é processado pelo plugin Static Forms em
-`functions/_middleware.js`. O plugin valida a solicitação e devolve uma resposta
+`functions/api/submit.js`. O plugin valida a solicitação e devolve uma resposta
 ao navegador; ele não armazena os dados nem envia e-mail. Para persistir as
 solicitações ou encaminhá-las à equipe, é necessário configurar um destino,
 como uma integração de e-mail ou um binding KV.
@@ -193,7 +193,8 @@ afastar.
 ```text
 .
 ├── functions/
-│   └── _middleware.js          # Plugin Static Forms e validação do formulário
+│   └── api/
+│       └── submit.js           # Plugin Static Forms e validação do formulário
 ├── models/                     # Arquivos GLB disponíveis
 ├── scripts/
 │   ├── dev-server.js           # Servidor HTTP local e inicialização do monitor
@@ -274,3 +275,9 @@ Em uma hospedagem estática, os arquivos do projeto, os modelos e um
 inclusões feitas diretamente no disco de um servidor remoto, é necessário
 configurar um processo de monitoramento nesse servidor ou integrar a geração do
 manifesto ao processo de publicação.
+
+No Cloudflare Pages, configure o diretório raiz como a raiz do repositório e
+`public` como diretório de saída. Mantenha `functions/api/submit.js` na pasta
+`functions` da raiz, fora de `public`, para que a rota `/api/submit` seja
+publicada como Pages Function. Após alterar essa configuração, faça um novo
+deploy.

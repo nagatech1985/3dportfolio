@@ -353,8 +353,11 @@
           <form
             class="contact-form"
             id="contact-form"
+            action="/api/submit"
+            method="post"
             data-static-form-name="contact"
           >
+            <input type="hidden" name="static-form-name" value="contact" />
             <div class="form-honeypot" aria-hidden="true">
               <label for="contact-website">Website</label>
               <input

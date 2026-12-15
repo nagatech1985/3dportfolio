@@ -16,12 +16,22 @@ contactForm?.addEventListener("submit", async (event) => {
   contactStatus.textContent = "Enviando sua solicitação...";
 
   try {
-    const response = await fetch(window.location.href, {
+    const response = await fetch(contactForm.action, {
       method: "POST",
       body: new FormData(contactForm),
       headers: { Accept: "application/json" },
     });
-    const result = await response.json();
+    const responseBody = await response.text();
+    let result;
+
+    try {
+      result = JSON.parse(responseBody);
+    } catch {
+      throw new Error(
+        `O servidor retornou uma resposta inválida (HTTP ${response.status}). ` +
+          "Confirme se as Cloudflare Pages Functions foram publicadas.",
+      );
+    }
 
     if (!response.ok || !result.success) {
       throw new Error(result.message || "Não foi possível enviar sua solicitação.");

@@ -1,4 +1,3 @@
-
 import staticFormsPlugin from "@cloudflare/pages-plugin-static-forms";
 
 function getField(formData, name, fallback = "") {
