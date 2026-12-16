@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nagatech | Calculadora de Impressão 3D</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root {
+    --red: #D94343;
+    --green: #26966F;
+    --blue: #287FB8;
+    --background: #F5F6F7;
+    --surface: #FFFFFF;
+    --text: #26323C;
+    --muted: #687580;
+    --border: #DCE1E5;
+    --dark: #202A33;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 22px 5%;
+    border-bottom: 4px solid var(--red);
+}
+
+.header-content {
+    max-width: 1400px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.brand span {
+    color: var(--red);
+}
+
+.header-subtitle {
+    color: #C7D0D7;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+main {
+    max-width: 1400px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.page-title {
+    margin-bottom: 5px;
+    font-size: 24px;
+}
+
+.page-description {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 25px;
+    gap: 5px;
+}
+
+.tab-button {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 14px 22px;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tab-button.active {
+    color: var(--red);
+    border-bottom-color: var(--red);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 22px;
+    margin-bottom: 20px;
+    clip-path: polygon(
+        0 0,
+        calc(100% - 14px) 0,
+        100% 14px,
+        100% 100%,
+        0 100%
+    );
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: bold;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.card-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 17px;
+    background: var(--red);
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 15px;
+}
+
+.col-12 { grid-column: span 12; }
+.col-6 { grid-column: span 6; }
+.col-4 { grid-column: span 4; }
+.col-3 { grid-column: span 3; }
+.col-2 { grid-column: span 2; }
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+input, select, textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--red);
+}
+
+small, .help-text {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.btn {
+    border: none;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.btn-primary {
+    background: var(--red);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--dark);
+    color: white;
+}
+
+.btn-light {
+    background: #E9EDF0;
+    color: var(--text);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.result-item {
+    background: #F3F5F6;
+    border-left: 3px solid var(--border);
+    padding: 14px;
+}
+
+.result-item.highlight {
+    border-left-color: var(--red);
+    background: #FFF4F4;
+}
+
+.result-label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.result-value {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.total-box {
+    background: var(--dark);
+    color: white;
+    padding: 22px;
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.total-box small {
+    color: #CBD4DA;
+}
+
+.total-value {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+/* VISUALIZADOR STL */
+
+.stl-drop {
+    min-height: 180px;
+    border: 2px dashed #B9C3CA;
+    background: #F3F5F6;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    position: relative;
+}
+
+/* Campo de arquivo oculto: o acionamento é feito pelo botão estilizado. */
+.stl-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Botão de seleção do modelo 3D */
+.stl-upload-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 210px;
+    text-align: center;
+    background: var(--red);
+    color: #FFFFFF;
+    padding: 13px 22px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.stl-upload-button:hover {
+    background: #BD3535;
+    transform: translateY(-1px);
+}
+
+.stl-upload-button:active {
+    transform: translateY(0);
+}
+
+.stl-upload-button:focus-within,
+.stl-file-input:focus-visible + .stl-upload-button {
+    outline: 2px solid var(--dark);
+    outline-offset: 3px;
+}
+
+.stl-drop.dragover {
+    border-color: var(--red);
+    background: #FFF1F1;
+}
+
+.stl-drop strong {
+    font-size: 15px;
+}
+
+#stlMensagem {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+#stlViewer {
+    display: none;
+    width: 100%;
+    height: 450px;
+    margin-top: 15px;
+    background: #EDF0F2;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+#stlViewer canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.stl-viewer-help {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* PALETA DE CORES DO MODELO */
+.color-selector {
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.color-selector-title {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.color-palette {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.color-option {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid #C8D0D6;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.color-option:hover {
+    transform: scale(1.08);
+}
+
+.color-option.active {
+    border: 3px solid var(--text);
+    outline: 2px solid white;
+    box-shadow: 0 0 0 1px var(--text);
+}
+
+.custom-color {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.custom-color input[type="color"] {
+    width: 34px;
+    height: 30px;
+    min-width: 34px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    background: white;
+    cursor: pointer;
+}
+
+.stl-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.stl-metric {
+    background: #F3F5F6;
+    padding: 13px;
+    border-left: 3px solid var(--blue);
+}
+
+.stl-metric span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.stl-metric strong {
+    font-size: 16px;
+}
+
+.stl-warning {
+    background: #FFF7E8;
+    border-left: 4px solid #D99A32;
+    padding: 13px 15px;
+    margin-top: 15px;
+    color: #654B21;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.section-note {
+    background: #EEF5F9;
+    border-left: 4px solid var(--blue);
+    padding: 13px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 10px;
+    text-align: left;
+    font-size: 12px;
+}
+
+th {
+    background: #F0F2F4;
+    color: var(--muted);
+}
+
+td button {
+    border: none;
+    cursor: pointer;
+    padding: 7px 10px;
+    background: #E9EDF0;
+}
+
+footer {
+    max-width: 1400px;
+    margin: 40px auto 20px;
+    padding: 20px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 800px) {
+    .col-6, .col-4, .col-3, .col-2 {
+        grid-column: span 6;
+    }
+
+    .results-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stl-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    main {
+        padding: 0 12px;
+    }
+
+    .header-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .col-12, .col-6, .col-4, .col-3, .col-2 {
+        grid-column: span 12;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    #stlViewer {
+        height: 320px;
+    }
+
+    .total-box {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tab-button {
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+}
+
+@media print {
+    .tabs, .actions, .stl-drop,
+    #abaImpressoras, #abaMateriais,
+    #abaConfiguracoes {
+        display: none !important;
+    }
+
+    #abaCotacao {
+        display: block !important;
+    }
+
+    .card {
+        clip-path: none;
+        break-inside: avoid;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <div>
+            <div class="brand">NAGA<span>TECH</span></div>
+            <div class="header-subtitle">Calculadora de custos de impressão 3D</div>
+        </div>
+        <div class="header-subtitle">Ferramenta de orçamento técnico</div>
+    </div>
+</header>
+
+<main>
+
+<h1 class="page-title">Calculadora de impressão 3D</h1>
+<p class="page-description">
+    Estime custos de produção, consumo de material e preço de venda.
+</p>
+
+<nav class="tabs">
+    <button class="tab-button active" data-tab="Cotacao">Cotação</button>
+    <button class="tab-button" data-tab="Impressoras">Impressoras</button>
+    <button class="tab-button" data-tab="Materiais">Materiais</button>
+    <button class="tab-button" data-tab="Configuracoes">Configurações</button>
+</nav>
+
+<!-- ABA COTAÇÃO -->
+
+<section id="abaCotacao" class="tab-content active">
+
+    <div class="card">
+        <h2 class="card-title">00. Análise do modelo 3D</h2>
+
+        <div class="stl-drop" id="dropSTL">
+            <strong>Carregue seu arquivo STL</strong>
+            <span>Selecione ou arraste o arquivo para esta área.</span>
+
+            <input
+                type="file"
+                id="arquivoSTL"
+                class="stl-file-input"
+                accept=".stl,model/stl"
+            >
+
+            <label class="btn btn-primary stl-upload-button" for="arquivoSTL">
+                Selecionar modelo 3D
+            </label>
+
+            <small>Limite de 100 MB. A unidade considerada será milímetro.</small>
+            <div id="stlMensagem">Nenhum modelo carregado.</div>
+        </div>
+
+        <div id="stlViewer"></div>
+
+        <div id="stlAjuda" class="stl-viewer-help" style="display:none">
+            Arraste para rotacionar · Scroll para zoom ·
+            Botão direito para movimentar.
+        </div>
+
+        <div id="stlColorSelector" class="color-selector" style="display:none">
+            <span class="color-selector-title">Prévia de cor do modelo</span>
+
+            <div class="color-palette" role="group" aria-label="Paleta de cores do modelo">
+                <button type="button" class="color-option active" data-color="#D94343"
+                        style="background-color:#D94343" title="Vermelho" aria-label="Vermelho"></button>
+                <button type="button" class="color-option" data-color="#287FB8"
+                        style="background-color:#287FB8" title="Azul" aria-label="Azul"></button>
+                <button type="button" class="color-option" data-color="#26966F"
+                        style="background-color:#26966F" title="Verde" aria-label="Verde"></button>
+                <button type="button" class="color-option" data-color="#F2C94C"
+                        style="background-color:#F2C94C" title="Amarelo" aria-label="Amarelo"></button>
+                <button type="button" class="color-option" data-color="#222222"
+                        style="background-color:#222222" title="Preto" aria-label="Preto"></button>
+                <button type="button" class="color-option" data-color="#E5E5E5"
+                        style="background-color:#E5E5E5" title="Branco" aria-label="Branco"></button>
+                <button type="button" class="color-option" data-color="#8B8B8B"
+                        style="background-color:#8B8B8B" title="Cinza" aria-label="Cinza"></button>
+                <button type="button" class="color-option" data-color="#F28C28"
+                        style="background-color:#F28C28" title="Laranja" aria-label="Laranja"></button>
+
+                <label class="custom-color" for="customModelColor">
+                    <input type="color" id="customModelColor" value="#D94343">
+                    Personalizar
+                </label>
+            </div>
+
+            <small>Esta alteração é apenas visual e não modifica o arquivo STL ou o material selecionado.</small>
+        </div>
+
+        <div id="stlAnalise" style="display:none">
+
+            <div class="stl-metrics">
+                <div class="stl-metric">
+                    <span>Comprimento X</span>
+                    <strong id="stlX">0 mm</strong>
+                </div>
+
+                <div class="stl-metric">
+                    <span>Profundidade Y</span>
+                    <strong id="stlY">0 mm</strong>
+                </div>
+
+                <div class="stl-metric">
+                    <span>Altura Z</span>
+                    <strong id="stlZ">0 mm</strong>
+                </div>
+
+                <div class="stl-metric">
+                    <span>Volume geométrico</span>
+                    <strong id="stlVolume">0 cm³</strong>
+                </div>
+
+                <div class="stl-metric">
+                    <span>Área superficial</span>
+                    <strong id="stlArea">0 cm²</strong>
+                </div>
+
+                <div class="stl-metric">
+                    <span>Peso estimado</span>
+                    <strong id="stlPeso">0 g</strong>
+                </div>
+
+                <div class="stl-metric">
+                    <span>Unidade</span>
+                    <strong>mm</strong>
+                </div>
+
+                <div class="stl-metric">
+                    <span>Estado da malha</span>
+                    <strong id="stlStatus">Não validada</strong>
+                </div>
+            </div>
+
+            <div class="stl-warning">
+                O STL não armazena unidade física. Esta ferramenta assume
+                milímetros. O cálculo do volume depende de uma malha fechada
+                e corretamente orientada.
+            </div>
+
+            <div class="stl-warning">
+                O peso é uma estimativa simplificada. Não representa o
+                fatiamento real nem calcula automaticamente suportes,
+                padrões de preenchimento ou tempo de impressão.
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-light" id="removerSTL" type="button">
+                    Remover modelo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">01. Parâmetros de impressão</h2>
+
+        <div class="grid">
+            <div class="field col-3">
+                <label for="stlInfill">Preenchimento (%)</label>
+                <input type="number" id="stlInfill" value="20" min="0" max="100">
+            </div>
+
+            <div class="field col-3">
+                <label for="stlParedes">Quantidade de paredes</label>
+                <input type="number" id="stlParedes" value="3" min="1">
+            </div>
+
+            <div class="field col-3">
+                <label for="stlExtrusao">Largura de extrusão (mm)</label>
+                <input type="number" id="stlExtrusao" value="0.4" min="0.1" step="0.05">
+            </div>
+
+            <div class="field col-3">
+                <label for="stlCamada">Altura de camada (mm)</label>
+                <input type="number" id="stlCamada" value="0.2" min="0.05" step="0.05">
+            </div>
+
+            <div class="field col-3">
+                <label for="stlTopo">Camadas superiores</label>
+                <input type="number" id="stlTopo" value="5" min="0">
+            </div>
+
+            <div class="field col-3">
+                <label for="stlBase">Camadas inferiores</label>
+                <input type="number" id="stlBase" value="5" min="0">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">02. Dados da cotação</h2>
+
+        <div class="grid">
+            <div class="field col-6">
+                <label for="cliente">Cliente</label>
+                <input type="text" id="cliente" placeholder="Nome do cliente">
+            </div>
+
+            <div class="field col-3">
+                <label for="data">Data</label>
+                <input type="date" id="data">
+            </div>
+
+            <div class="field col-3">
+                <label for="markup">Markup (%)</label>
+                <input type="number" id="markup" value="100" min="0">
+            </div>
+
+            <div class="field col-12">
+                <label for="descricao">Descrição</label>
+                <textarea id="descricao" rows="2"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">03. Configuração de produção</h2>
+
+        <div class="grid">
+            <div class="field col-6">
+                <label for="impressora">Impressora</label>
+                <select id="impressora"></select>
+            </div>
+
+            <div class="field col-6">
+                <label for="material">Material</label>
+                <select id="material"></select>
+            </div>
+
+            <div class="field col-3">
+                <label for="peso">Peso (g)</label>
+                <input type="number" id="peso" min="0" step="0.01">
+            </div>
+
+            <div class="field col-3">
+                <label for="tempo">Tempo de impressão (h)</label>
+                <input type="number" id="tempo" min="0" step="0.01">
+            </div>
+
+            <div class="field col-3">
+                <label for="preparacao">Preparação (min)</label>
+                <input type="number" id="preparacao" value="0" min="0">
+            </div>
+
+            <div class="field col-3">
+                <label for="posProcessamento">Pós-processamento (min)</label>
+                <input type="number" id="posProcessamento" value="0" min="0">
+            </div>
+
+            <div class="field col-6">
+                <label for="consumiveis">Consumíveis e adicionais (R$)</label>
+                <input type="number" id="consumiveis" value="0" min="0" step="0.01">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="btnCalcular" type="button">
+                Calcular orçamento
+            </button>
+
+            <button class="btn btn-light" id="btnLimpar" type="button">
+                Limpar cotação
+            </button>
+
+            <button class="btn btn-secondary" id="btnImprimir" type="button">
+                Imprimir cotação
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">04. Composição dos custos</h2>
+
+        <div class="results-grid">
+            <div class="result-item">
+                <span class="result-label">Filamento</span>
+                <span class="result-value" id="resFilamento">R$ 0,00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Energia</span>
+                <span class="result-value" id="resEnergia">R$ 0,00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Depreciação</span>
+                <span class="result-value" id="resDepreciacao">R$ 0,00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Preparação</span>
+                <span class="result-value" id="resPreparacao">R$ 0,00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Pós-processamento</span>
+                <span class="result-value" id="resPos">R$ 0,00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Consumíveis</span>
+                <span class="result-value" id="resConsumiveis">R$ 0,00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Subtotal</span>
+                <span class="result-value" id="resSubtotal">R$ 0,00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Custo de falhas</span>
+                <span class="result-value" id="resFalhas">R$ 0,00</span>
+            </div>
+
+            <div class="result-item highlight">
+                <span class="result-label">Custo total</span>
+                <span class="result-value" id="resCustoTotal">R$ 0,00</span>
+            </div>
+        </div>
+
+        <div class="total-box">
+            <div>
+                <strong>Preço de venda sugerido</strong><br>
+                <small>Considerando o markup informado</small>
+            </div>
+
+            <div class="total-value" id="resPreco">R$ 0,00</div>
+        </div>
+    </div>
+
+</section>
+
+<!-- ABA IMPRESSORAS -->
+
+<section id="abaImpressoras" class="tab-content">
+
+    <div class="card">
+        <h2 class="card-title">Cadastro de impressoras</h2>
+
+        <div class="grid">
+            <div class="field col-4">
+                <label for="novaImpNome">Nome</label>
+                <input id="novaImpNome">
+            </div>
+
+            <div class="field col-2">
+                <label for="novaImpFilamento">Diâmetro</label>
+                <input id="novaImpFilamento" type="number" value="1.75" step="0.05">
+            </div>
+
+            <div class="field col-2">
+                <label for="novaImpPreco">Preço (R$)</label>
+                <input id="novaImpPreco" type="number" min="0">
+            </div>
+
+            <div class="field col-2">
+                <label for="novaImpVida">Vida útil (h)</label>
+                <input id="novaImpVida" type="number" min="1">
+            </div>
+
+            <div class="field col-2">
+                <label for="novaImpServicos">Serviços (R$)</label>
+                <input id="novaImpServicos" type="number" min="0">
+            </div>
+
+            <div class="field col-3">
+                <label for="novaImpEnergia">Consumo (kWh/h)</label>
+                <input id="novaImpEnergia" type="number" min="0" step="0.01">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="btnAdicionarImpressora" type="button">
+                Adicionar impressora
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Impressoras cadastradas</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Impressora</th>
+                        <th>Diâmetro</th>
+                        <th>Preço</th>
+                        <th>Vida útil</th>
+                        <th>Serviços</th>
+                        <th>Consumo</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaImpressoras"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- ABA MATERIAIS -->
+
+<section id="abaMateriais" class="tab-content">
+
+    <div class="card">
+        <h2 class="card-title">Cadastro de materiais</h2>
+
+        <div class="grid">
+            <div class="field col-4">
+                <label for="novoMatNome">Material</label>
+                <input id="novoMatNome">
+            </div>
+
+            <div class="field col-2">
+                <label for="novoMatDiametro">Diâmetro</label>
+                <input id="novoMatDiametro" type="number" value="1.75" step="0.05">
+            </div>
+
+            <div class="field col-2">
+                <label for="novoMatPreco">Preço (R$)</label>
+                <input id="novoMatPreco" type="number" min="0">
+            </div>
+
+            <div class="field col-2">
+                <label for="novoMatPeso">Peso (kg)</label>
+                <input id="novoMatPeso" type="number" min="0.01" step="0.01">
+            </div>
+
+            <div class="field col-2">
+                <label for="novoMatDensidade">Densidade</label>
+                <input id="novoMatDensidade" type="number" min="0.01" step="0.01">
+            </div>
+
+            <div class="field col-3">
+                <label for="novoMatBico">Bico (°C)</label>
+                <input id="novoMatBico" type="number">
+            </div>
+
+            <div class="field col-3">
+                <label for="novoMatMesa">Mesa (°C)</label>
+                <input id="novoMatMesa" type="number">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="btnAdicionarMaterial" type="button">
+                Adicionar material
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Materiais cadastrados</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Material</th>
+                        <th>Diâmetro</th>
+                        <th>Preço</th>
+                        <th>Peso</th>
+                        <th>Densidade</th>
+                        <th>Bico</th>
+                        <th>Mesa</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaMateriais"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- ABA CONFIGURAÇÕES -->
+
+<section id="abaConfiguracoes" class="tab-content">
+
+    <div class="card">
+        <h2 class="card-title">Configurações gerais</h2>
+
+        <div class="grid">
+            <div class="field col-4">
+                <label for="custoEnergia">Energia (R$/kWh)</label>
+                <input id="custoEnergia" type="number" value="0.90" min="0" step="0.01">
+            </div>
+
+            <div class="field col-4">
+                <label for="maoObra">Mão de obra (R$/h)</label>
+                <input id="maoObra" type="number" value="30" min="0" step="0.01">
+            </div>
+
+            <div class="field col-4">
+                <label for="taxaFalhas">Falhas (%)</label>
+                <input id="taxaFalhas" type="number" value="15" min="0" step="0.1">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="btnSalvarConfig" type="button">
+                Salvar configurações
+            </button>
+
+            <button class="btn btn-light" id="btnRestaurar" type="button">
+                Restaurar dados originais
+            </button>
+        </div>
+    </div>
+
+    <div class="section-note">
+        Os dados são mantidos na memória desta página durante a utilização.
+        Ao recarregar, os cadastros voltam aos valores iniciais.
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    NAGATECH · Calculadora de custos de impressão 3D
+</footer>
+
+<!-- JAVASCRIPT PRINCIPAL -->
+
+<script>
+/* ======================================================
+   DADOS
+====================================================== */
+
+const impressorasOriginais = [
+    { nome: "CR-10", diametro: 1.75, preco: 450, vida: 2000, servicos: 100, energia: 0.15 },
+    { nome: "Prusa i3 MK2s", diametro: 1.75, preco: 700, vida: 3000, servicos: 100, energia: 0.10 },
+    { nome: "Ultimaker 3 Extended", diametro: 2.85, preco: 4400, vida: 4000, servicos: 250, energia: 0.11 },
+    { nome: "MULTEC Multirap M420", diametro: 2.85, preco: 5549, vida: 5000, servicos: 300, energia: 0.12 },
+    { nome: "Ender 3", diametro: 1.75, preco: 1600, vida: 5000, servicos: 400, energia: 0.12 },
+    { nome: "Ender 3 V3 SE", diametro: 1.75, preco: 1900, vida: 5000, servicos: 475, energia: 0.12 },
+    { nome: "Bambulab A1", diametro: 1.75, preco: 3500, vida: 5000, servicos: 875, energia: 0.12 },
+    { nome: "Bambulab A1 Mini", diametro: 1.75, preco: 3000, vida: 5000, servicos: 750, energia: 0.12 },
+    { nome: "BambuLab P1S", diametro: 1.75, preco: 6000, vida: 5000, servicos: 850, energia: 0.20 }
+];
+
+const materiaisOriginais = [
+    { nome: "das Filament - PLA - black", diametro: 1.75, preco: 16, peso: 0.8, densidade: 1.24, bico: 220, mesa: 60 },
+    { nome: "Polymaker PC-Max", diametro: 1.75, preco: 45, peso: 0.75, densidade: 1.19, bico: 260, mesa: 80 },
+    { nome: "Formfutura ABSpro", diametro: 1.75, preco: 35, peso: 0.5, densidade: 1.05, bico: 260, mesa: 115 },
+    { nome: "Formfutura Premium ABS", diametro: 1.75, preco: 30, peso: 1, densidade: 1.03, bico: 250, mesa: 100 },
+    { nome: "ColoFabb XT-CF20", diametro: 1.75, preco: 50, peso: 0.75, densidade: 1.27, bico: 250, mesa: 65 },
+    { nome: "das Filament PETG", diametro: 1.75, preco: 22, peso: 0.8, densidade: 1.27, bico: 225, mesa: 65 },
+    { nome: "Proto Pasta HT-PLA", diametro: 1.75, preco: 64.9, peso: 0.5, densidade: 1.24, bico: 220, mesa: 60 },
+    { nome: "Pla Dyna labs", diametro: 1.75, preco: 118, peso: 1, densidade: 1.14, bico: 205, mesa: 60 },
+    { nome: "3n3 PLA", diametro: 1.75, preco: 115, peso: 1, densidade: 1.14, bico: 205, mesa: 60 },
+    { nome: "PETG Dynalabs", diametro: 1.75, preco: 210, peso: 1, densidade: 1.27, bico: 225, mesa: 65 },
+    { nome: "Voolt PLA", diametro: 1.75, preco: 120, peso: 1, densidade: 1.14, bico: 205, mesa: 60 },
+    { nome: "Dynalabs PLA Boutique", diametro: 1.75, preco: 195, peso: 1, densidade: 1.14, bico: 205, mesa: 60 }
+];
+
+let impressoras = structuredClone(impressorasOriginais);
+let materiais = structuredClone(materiaisOriginais);
+
+let configuracoes = {
+    energia: 0.90,
+    maoObra: 30,
+    falhas: 15
+};
+
+const moeda = valor => Number(valor).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+});
+
+const ler = id => Number(document.getElementById(id).value) || 0;
+
+/* ======================================================
+   NAVEGAÇÃO
+====================================================== */
+
+document.querySelectorAll(".tab-button").forEach(botao => {
+
+    botao.addEventListener("click", () => {
+
+        document.querySelectorAll(".tab-button").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        document.querySelectorAll(".tab-content").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        botao.classList.add("active");
+
+        document.getElementById(
+            "aba" + botao.dataset.tab
+        ).classList.add("active");
+
+        if (botao.dataset.tab === "Cotacao") {
+            requestAnimationFrame(() => {
+                window.redimensionarSTLViewer?.();
+            });
+        }
+    });
+});
+
+/* ======================================================
+   SELETORES
+====================================================== */
+
+function preencherSeletores() {
+
+    const imp = document.getElementById("impressora");
+    const mat = document.getElementById("material");
+
+    const impAtual = imp.value;
+    const matAtual = mat.value;
+
+    imp.innerHTML = "";
+    mat.innerHTML = "";
+
+    impressoras.forEach((item, index) => {
+        const option = new Option(item.nome, index);
+        imp.add(option);
+    });
+
+    materiais.forEach((item, index) => {
+        const option = new Option(item.nome, index);
+        mat.add(option);
+    });
+
+    if (impressoras[Number(impAtual)]) imp.value = impAtual;
+    if (materiais[Number(matAtual)]) mat.value = matAtual;
+}
+
+function obterImpressora() {
+    return impressoras[Number(document.getElementById("impressora").value)];
+}
+
+function obterMaterial() {
+    return materiais[Number(document.getElementById("material").value)];
+}
+
+window.obterMaterialSTL = obterMaterial;
+
+/* ======================================================
+   CÁLCULO FINANCEIRO
+====================================================== */
+
+function calcular() {
+
+    const imp = obterImpressora();
+    const mat = obterMaterial();
+
+    if (!imp || !mat) return;
+
+    const peso = ler("peso");
+    const tempo = ler("tempo");
+    const preparacao = ler("preparacao");
+    const pos = ler("posProcessamento");
+    const consumiveis = ler("consumiveis");
+    const markup = ler("markup");
+
+    const filamento = (peso / 1000) * (mat.preco / mat.peso);
+    const energia = tempo * imp.energia * configuracoes.energia;
+    const depreciacao = tempo * ((imp.preco + imp.servicos) / imp.vida);
+    const custoPreparacao = preparacao / 60 * configuracoes.maoObra;
+    const custoPos = pos / 60 * configuracoes.maoObra;
+
+    const subtotal =
+        filamento +
+        energia +
+        depreciacao +
+        custoPreparacao +
+        custoPos +
+        consumiveis;
+
+    const falhas = subtotal * configuracoes.falhas / 100;
+    const total = subtotal + falhas;
+    const preco = total * (1 + markup / 100);
+
+    document.getElementById("resFilamento").textContent = moeda(filamento);
+    document.getElementById("resEnergia").textContent = moeda(energia);
+    document.getElementById("resDepreciacao").textContent = moeda(depreciacao);
+    document.getElementById("resPreparacao").textContent = moeda(custoPreparacao);
+    document.getElementById("resPos").textContent = moeda(custoPos);
+    document.getElementById("resConsumiveis").textContent = moeda(consumiveis);
+    document.getElementById("resSubtotal").textContent = moeda(subtotal);
+    document.getElementById("resFalhas").textContent = moeda(falhas);
+    document.getElementById("resCustoTotal").textContent = moeda(total);
+    document.getElementById("resPreco").textContent = moeda(preco);
+
+    return { total, preco };
+}
+
+window.calcularSTL = calcular;
+
+[
+    "peso", "tempo", "preparacao", "posProcessamento",
+    "consumiveis", "markup", "impressora", "material"
+].forEach(id => {
+    document.getElementById(id).addEventListener("input", calcular);
+    document.getElementById(id).addEventListener("change", calcular);
+});
+
+document.getElementById("btnCalcular").addEventListener("click", calcular);
+
+document.getElementById("btnImprimir").addEventListener("click", () => window.print());
+
+/* ======================================================
+   IMPRESSORAS
+====================================================== */
+
+function renderImpressoras() {
+
+    const tabela = document.getElementById("tabelaImpressoras");
+    tabela.innerHTML = "";
+
+    impressoras.forEach((item, index) => {
+
+        const linha = document.createElement("tr");
+
+        [
+            item.nome,
+            item.diametro,
+            moeda(item.preco),
+            item.vida,
+            moeda(item.servicos),
+            item.energia
+        ].forEach(valor => {
+            const td = document.createElement("td");
+            td.textContent = valor;
+            linha.appendChild(td);
+        });
+
+        const td = document.createElement("td");
+        const botao = document.createElement("button");
+
+        botao.textContent = "Excluir";
+
+        botao.addEventListener("click", () => {
+
+            if (impressoras.length <= 1) {
+                alert("Mantenha pelo menos uma impressora.");
+                return;
+            }
+
+            if (confirm("Excluir esta impressora?")) {
+                impressoras.splice(index, 1);
+                renderImpressoras();
+                preencherSeletores();
+                calcular();
+            }
+        });
+
+        td.appendChild(botao);
+        linha.appendChild(td);
+        tabela.appendChild(linha);
+    });
+}
+
+document.getElementById("btnAdicionarImpressora").addEventListener("click", () => {
+
+    const nome = document.getElementById("novaImpNome").value.trim();
+
+    const item = {
+        nome,
+        diametro: ler("novaImpFilamento"),
+        preco: ler("novaImpPreco"),
+        vida: ler("novaImpVida"),
+        servicos: ler("novaImpServicos"),
+        energia: ler("novaImpEnergia")
+    };
+
+    if (!nome || item.diametro <= 0 || item.vida <= 0 ||
+        item.preco < 0 || item.servicos < 0 || item.energia < 0) {
+        alert("Preencha os dados corretamente.");
+        return;
+    }
+
+    impressoras.push(item);
+
+    renderImpressoras();
+    preencherSeletores();
+
+    document.getElementById("novaImpNome").value = "";
+});
+
+/* ======================================================
+   MATERIAIS
+====================================================== */
+
+function renderMateriais() {
+
+    const tabela = document.getElementById("tabelaMateriais");
+    tabela.innerHTML = "";
+
+    materiais.forEach((item, index) => {
+
+        const linha = document.createElement("tr");
+
+        [
+            item.nome,
+            item.diametro,
+            moeda(item.preco),
+            item.peso,
+            item.densidade,
+            item.bico,
+            item.mesa
+        ].forEach(valor => {
+            const td = document.createElement("td");
+            td.textContent = valor;
+            linha.appendChild(td);
+        });
+
+        const td = document.createElement("td");
+        const botao = document.createElement("button");
+
+        botao.textContent = "Excluir";
+
+        botao.addEventListener("click", () => {
+
+            if (materiais.length <= 1) {
+                alert("Mantenha pelo menos um material.");
+                return;
+            }
+
+            if (confirm("Excluir este material?")) {
+                materiais.splice(index, 1);
+                renderMateriais();
+                preencherSeletores();
+                calcular();
+                window.atualizarEstimativaSTL?.();
+            }
+        });
+
+        td.appendChild(botao);
+        linha.appendChild(td);
+        tabela.appendChild(linha);
+    });
+}
+
+document.getElementById("btnAdicionarMaterial").addEventListener("click", () => {
+
+    const nome = document.getElementById("novoMatNome").value.trim();
+
+    const item = {
+        nome,
+        diametro: ler("novoMatDiametro"),
+        preco: ler("novoMatPreco"),
+        peso: ler("novoMatPeso"),
+        densidade: ler("novoMatDensidade"),
+        bico: ler("novoMatBico"),
+        mesa: ler("novoMatMesa")
+    };
+
+    if (!nome || item.diametro <= 0 || item.preco < 0 ||
+        item.peso <= 0 || item.densidade <= 0) {
+        alert("Preencha os dados corretamente.");
+        return;
+    }
+
+    materiais.push(item);
+
+    renderMateriais();
+    preencherSeletores();
+
+    document.getElementById("novoMatNome").value = "";
+});
+
+/* ======================================================
+   CONFIGURAÇÕES
+====================================================== */
+
+document.getElementById("btnSalvarConfig").addEventListener("click", () => {
+
+    const energia = ler("custoEnergia");
+    const maoObra = ler("maoObra");
+    const falhas = ler("taxaFalhas");
+
+    if (energia < 0 || maoObra < 0 || falhas < 0) {
+        alert("Os valores não podem ser negativos.");
+        return;
+    }
+
+    configuracoes = { energia, maoObra, falhas };
+
+    calcular();
+    alert("Configurações atualizadas.");
+});
+
+document.getElementById("btnRestaurar").addEventListener("click", () => {
+
+    if (!confirm("Restaurar todos os dados originais?")) return;
+
+    impressoras = structuredClone(impressorasOriginais);
+    materiais = structuredClone(materiaisOriginais);
+
+    configuracoes = {
+        energia: 0.90,
+        maoObra: 30,
+        falhas: 15
+    };
+
+    document.getElementById("custoEnergia").value = configuracoes.energia;
+    document.getElementById("maoObra").value = configuracoes.maoObra;
+    document.getElementById("taxaFalhas").value = configuracoes.falhas;
+
+    renderImpressoras();
+    renderMateriais();
+    preencherSeletores();
+    calcular();
+
+    window.atualizarEstimativaSTL?.();
+});
+
+/* ======================================================
+   LIMPAR COTAÇÃO
+====================================================== */
+
+document.getElementById("btnLimpar").addEventListener("click", () => {
+
+    [
+        "cliente", "descricao", "peso", "tempo",
+        "preparacao", "posProcessamento", "consumiveis"
+    ].forEach(id => {
+        document.getElementById(id).value = "";
+    });
+
+    document.getElementById("markup").value = 100;
+
+    document.querySelectorAll(".result-value").forEach(item => {
+        item.textContent = "R$ 0,00";
+    });
+
+    window.removerModeloSTL?.();
+});
+
+/* ======================================================
+   INICIALIZAÇÃO PRINCIPAL
+====================================================== */
+
+document.getElementById("data").value =
+    new Date().toISOString().split("T")[0];
+
+preencherSeletores();
+renderImpressoras();
+renderMateriais();
+calcular();
+
+</script>
+
+<!-- MÓDULO THREE.JS / STL -->
+
+<script type="module">
+
+import * as THREE from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+/* ======================================================
+   VARIÁVEIS DO VISUALIZADOR
+====================================================== */
+
+const viewer = document.getElementById("stlViewer");
+const inputSTL = document.getElementById("arquivoSTL");
+const dropSTL = document.getElementById("dropSTL");
+
+let scene = null;
+let camera = null;
+let renderer = null;
+let controls = null;
+let model = null;
+
+let originalGeometry = null;
+let modelData = null;
+
+// A cor permanece selecionada mesmo quando outro STL é importado.
+let corModeloAtual = "#D94343";
+
+let animationStarted = false;
+let resizeObserver = null;
+
+/* ======================================================
+   CRIAÇÃO DA CENA
+====================================================== */
+
+function iniciarViewer() {
+
+    if (renderer) {
+        redimensionarViewer();
+        return;
+    }
+
+    const width = Math.max(viewer.clientWidth, 300);
+    const height = Math.max(viewer.clientHeight, 300);
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xEDF0F2);
+
+    camera = new THREE.PerspectiveCamera(
+        45,
+        width / height,
+        0.01,
+        1000000
+    );
+
+    // Neste visualizador, Z é o eixo vertical.
+    camera.up.set(0, 0, 1);
+    camera.position.set(100, -100, 100);
+
+    renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+
+    viewer.innerHTML = "";
+    viewer.appendChild(renderer.domElement);
+
+    // Luz ambiente
+    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+    // Luz principal
+    const light1 = new THREE.DirectionalLight(0xffffff, 2.5);
+    light1.position.set(2, -3, 5);
+    scene.add(light1);
+
+    // Luz secundária
+    const light2 = new THREE.DirectionalLight(0xffffff, 1.2);
+    light2.position.set(-3, 2, 2);
+    scene.add(light2);
+
+    // Luz inferior
+    const light3 = new THREE.DirectionalLight(0xffffff, 0.7);
+    light3.position.set(0, 3, -2);
+    scene.add(light3);
+
+    // Grade de impressão no plano XY (Z = 0).
+    // O GridHelper nasce no plano XZ; a rotação o coloca no plano XY.
+    const grid = new THREE.GridHelper(200, 20, 0x9BA8B0, 0xCBD2D7);
+    grid.rotation.x = Math.PI / 2;
+    scene.add(grid);
+
+    // Controles com Z como eixo vertical.
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.object.up.set(0, 0, 1);
+
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.screenSpacePanning = true;
+    controls.minDistance = 0.01;
+    controls.maxDistance = 1000000;
+
+    // Observa alterações no tamanho do elemento.
+    if (window.ResizeObserver) {
+        resizeObserver = new ResizeObserver(() => {
+            redimensionarViewer();
+        });
+
+        resizeObserver.observe(viewer);
+    }
+
+    if (!animationStarted) {
+        animationStarted = true;
+        animar();
+    }
+
+    redimensionarViewer();
+}
+
+/* ======================================================
+   AJUSTE DE TAMANHO
+====================================================== */
+
+function redimensionarViewer() {
+
+    if (!renderer || !camera) return;
+
+    const width = viewer.clientWidth;
+    const height = viewer.clientHeight;
+
+    if (width <= 0 || height <= 0) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height, false);
+}
+
+window.redimensionarSTLViewer = redimensionarViewer;
+
+/* ======================================================
+   ANIMAÇÃO
+====================================================== */
+
+function animar() {
+
+    requestAnimationFrame(animar);
+
+    if (controls) {
+        controls.update();
+    }
+
+    if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+    }
+}
+
+/* ======================================================
+   LEITURA DO STL
+====================================================== */
+
+async function carregarSTL(file) {
+
+    if (!file) return;
+
+    const mensagem = document.getElementById("stlMensagem");
+
+    if (!file.name.toLowerCase().endsWith(".stl")) {
+        mensagem.textContent = "Selecione um arquivo STL válido.";
+        return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+        mensagem.textContent = "O arquivo ultrapassa o limite de 100 MB.";
+        return;
+    }
+
+    mensagem.textContent = "Processando modelo...";
+
+    try {
+
+        // Limpa eventual modelo anterior.
+        limparModelo(false);
+
+        const buffer = await file.arrayBuffer();
+
+        const loader = new STLLoader();
+
+        const geometry = loader.parse(buffer);
+
+        if (!geometry || !geometry.attributes.position) {
+            throw new Error("Geometria não encontrada no arquivo.");
+        }
+
+        if (geometry.attributes.position.count < 3) {
+            throw new Error("O arquivo não possui faces suficientes.");
+        }
+
+        geometry.computeBoundingBox();
+
+        const box = geometry.boundingBox;
+
+        const dimensions = new THREE.Vector3();
+
+        box.getSize(dimensions);
+
+        if (
+            !Number.isFinite(dimensions.x) ||
+            !Number.isFinite(dimensions.y) ||
+            !Number.isFinite(dimensions.z) ||
+            dimensions.length() <= 0
+        ) {
+            geometry.dispose();
+            throw new Error("Dimensões inválidas no arquivo STL.");
+        }
+
+        geometry.computeVertexNormals();
+
+        const volume = calcularVolume(geometry);
+        const area = calcularArea(geometry);
+
+        if (!Number.isFinite(volume) || !Number.isFinite(area) || area <= 0) {
+            geometry.dispose();
+            throw new Error("Não foi possível calcular a geometria.");
+        }
+
+        originalGeometry = geometry;
+
+        modelData = {
+            geometry: geometry,
+            dimensions: dimensions,
+            volume: volume,
+            area: area,
+            name: file.name
+        };
+
+        // Primeiro torna o visualizador visível.
+        viewer.style.display = "block";
+
+        document.getElementById("stlAjuda").style.display = "block";
+        document.getElementById("stlColorSelector").style.display = "block";
+        document.getElementById("stlAnalise").style.display = "block";
+
+        // Aguarda o navegador calcular o tamanho do elemento.
+        await new Promise(resolve => requestAnimationFrame(resolve));
+
+        // Cria a cena somente com o elemento visível.
+        iniciarViewer();
+
+        // Aguarda o canvas receber suas dimensões.
+        await new Promise(resolve => requestAnimationFrame(resolve));
+
+        exibirModelo(geometry);
+
+        exibirDimensoes();
+
+        atualizarEstimativa();
+
+        mensagem.textContent = "Modelo carregado: " + file.name;
+
+        // Oculta a área de seleção somente depois que o STL foi exibido.
+        dropSTL.style.display = "none";
+
+    } catch (error) {
+
+        console.error("Erro ao carregar STL:", error);
+
+        mensagem.textContent = "Erro ao carregar STL: " + error.message;
+
+        limparModelo(false);
+    }
+}
+
+/* ======================================================
+   CÁLCULO DO VOLUME
+====================================================== */
+
+function calcularVolume(geometry) {
+
+    const positions = geometry.attributes.position;
+
+    let volume = 0;
+
+    for (let i = 0; i < positions.count; i += 3) {
+
+        const ax = positions.getX(i);
+        const ay = positions.getY(i);
+        const az = positions.getZ(i);
+
+        const bx = positions.getX(i + 1);
+        const by = positions.getY(i + 1);
+        const bz = positions.getZ(i + 1);
+
+        const cx = positions.getX(i + 2);
+        const cy = positions.getY(i + 2);
+        const cz = positions.getZ(i + 2);
+
+        volume += (
+            ax * (by * cz - bz * cy) +
+            ay * (bz * cx - bx * cz) +
+            az * (bx * cy - by * cx)
+        ) / 6;
+    }
+
+    return Math.abs(volume);
+}
+
+/* ======================================================
+   CÁLCULO DA ÁREA
+====================================================== */
+
+function calcularArea(geometry) {
+
+    const positions = geometry.attributes.position;
+
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const c = new THREE.Vector3();
+
+    const ab = new THREE.Vector3();
+    const ac = new THREE.Vector3();
+    const cross = new THREE.Vector3();
+
+    let area = 0;
+
+    for (let i = 0; i < positions.count; i += 3) {
+
+        a.fromBufferAttribute(positions, i);
+        b.fromBufferAttribute(positions, i + 1);
+        c.fromBufferAttribute(positions, i + 2);
+
+        ab.subVectors(b, a);
+        ac.subVectors(c, a);
+
+        cross.crossVectors(ab, ac);
+
+        area += cross.length() / 2;
+    }
+
+    return area;
+}
+
+/* ======================================================
+   EXIBIÇÃO DO MODELO
+====================================================== */
+
+function exibirModelo(geometryOriginal) {
+
+    if (!scene || !camera || !controls || !renderer) {
+        throw new Error("O visualizador 3D não foi inicializado.");
+    }
+
+    // Remove o objeto anterior.
+    if (model) {
+        scene.remove(model);
+        model.geometry.dispose();
+        model.material.dispose();
+        model = null;
+    }
+
+    // Clona para preservar os dados originais.
+    const visualGeometry = geometryOriginal.clone();
+
+    visualGeometry.computeBoundingBox();
+
+    const center = new THREE.Vector3();
+
+    visualGeometry.boundingBox.getCenter(center);
+
+    // Centraliza X e Y e apoia a menor coordenada Z no plano XY.
+    // A geometria original do STL não é alterada: somente a cópia visual.
+    const menorZ = visualGeometry.boundingBox.min.z;
+
+    visualGeometry.translate(
+        -center.x,
+        -center.y,
+        -menorZ
+    );
+
+    visualGeometry.computeBoundingBox();
+    visualGeometry.computeBoundingSphere();
+
+    const tamanhoModelo = new THREE.Vector3();
+    visualGeometry.boundingBox.getSize(tamanhoModelo);
+
+    const alvoCamera = new THREE.Vector3(
+        0,
+        0,
+        tamanhoModelo.z / 2
+    );
+
+    const material = new THREE.MeshStandardMaterial({
+        color: corModeloAtual,
+        roughness: 0.55,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+    });
+
+    model = new THREE.Mesh(
+        visualGeometry,
+        material
+    );
+
+    scene.add(model);
+
+    // Enquadra o modelo utilizando sua esfera delimitadora.
+    const radius = Math.max(
+        visualGeometry.boundingSphere.radius,
+        0.01
+    );
+
+    const distance = radius * 3.2;
+
+    // Calcula planos de corte adequados.
+    camera.near = Math.max(radius / 1000, 0.0001);
+    camera.far = Math.max(radius * 100, 1000);
+
+    camera.up.set(0, 0, 1);
+
+    camera.position.set(
+        alvoCamera.x + distance,
+        alvoCamera.y - distance * 0.8,
+        alvoCamera.z + distance
+    );
+
+    camera.updateProjectionMatrix();
+    camera.lookAt(alvoCamera);
+
+    controls.target.copy(alvoCamera);
+    controls.update();
+
+    // Garante que a primeira renderização ocorra com o tamanho correto.
+    redimensionarViewer();
+
+    renderer.render(scene, camera);
+}
+
+/* ======================================================
+   EXIBIÇÃO DAS MÉTRICAS
+====================================================== */
+
+function exibirDimensoes() {
+
+    const d = modelData.dimensions;
+
+    document.getElementById("stlX").textContent =
+        d.x.toFixed(2) + " mm";
+
+    document.getElementById("stlY").textContent =
+        d.y.toFixed(2) + " mm";
+
+    document.getElementById("stlZ").textContent =
+        d.z.toFixed(2) + " mm";
+
+    document.getElementById("stlVolume").textContent =
+        (modelData.volume / 1000).toFixed(2) + " cm³";
+
+    document.getElementById("stlArea").textContent =
+        (modelData.area / 100).toFixed(2) + " cm²";
+
+    document.getElementById("stlStatus").textContent =
+        modelData.volume < 0.001
+            ? "Verificar malha"
+            : "Não validada";
+}
+
+/* ======================================================
+   ESTIMATIVA DE PESO
+====================================================== */
+
+function atualizarEstimativa() {
+
+    if (!modelData) return;
+
+    const material = window.obterMaterialSTL();
+
+    if (!material || material.densidade <= 0) {
+        document.getElementById("stlPeso").textContent = "Indisponível";
+        return;
+    }
+
+    const infill = Math.min(100, Math.max(0, ler("stlInfill"))) / 100;
+
+    const paredes = Math.max(1, ler("stlParedes"));
+    const extrusao = Math.max(0.1, ler("stlExtrusao"));
+    const camada = Math.max(0.05, ler("stlCamada"));
+
+    const topo = Math.max(0, ler("stlTopo"));
+    const base = Math.max(0, ler("stlBase"));
+
+    const espessura =
+        paredes * extrusao +
+        (topo + base) * camada;
+
+    const volumeCasca = Math.min(
+        modelData.volume,
+        modelData.area * espessura
+    );
+
+    const volumeInterno = Math.max(
+        0,
+        modelData.volume - volumeCasca
+    );
+
+    const volumeEstimado =
+        volumeCasca + volumeInterno * infill;
+
+    const peso =
+        (volumeEstimado / 1000) * material.densidade;
+
+    document.getElementById("stlPeso").textContent =
+        peso.toFixed(2) + " g";
+
+    document.getElementById("peso").value =
+        peso.toFixed(2);
+
+    window.calcularSTL();
+}
+
+/* ======================================================
+   EVENTOS DOS PARÂMETROS
+====================================================== */
+
+[
+    "stlInfill",
+    "stlParedes",
+    "stlExtrusao",
+    "stlCamada",
+    "stlTopo",
+    "stlBase"
+].forEach(id => {
+
+    document.getElementById(id).addEventListener("input", atualizarEstimativa);
+
+});
+
+document.getElementById("material").addEventListener("change", atualizarEstimativa);
+
+window.atualizarEstimativaSTL = atualizarEstimativa;
+
+/* ======================================================
+   LIMPEZA
+====================================================== */
+
+function limparModelo(limparMensagem = true) {
+
+    if (model && scene) {
+        scene.remove(model);
+        model.geometry.dispose();
+        model.material.dispose();
+        model = null;
+    }
+
+    if (originalGeometry) {
+        originalGeometry.dispose();
+        originalGeometry = null;
+    }
+
+    modelData = null;
+
+    // Ao remover o modelo, devolve a área para selecionar ou arrastar outro STL.
+    dropSTL.style.display = "flex";
+
+    viewer.style.display = "none";
+
+    document.getElementById("stlAjuda").style.display = "none";
+    document.getElementById("stlColorSelector").style.display = "none";
+    document.getElementById("stlAnalise").style.display = "none";
+
+    [
+        ["stlX", "0 mm"],
+        ["stlY", "0 mm"],
+        ["stlZ", "0 mm"],
+        ["stlVolume", "0 cm³"],
+        ["stlArea", "0 cm²"],
+        ["stlPeso", "0 g"],
+        ["stlStatus", "Não validada"]
+    ].forEach(([id, valor]) => {
+        document.getElementById(id).textContent = valor;
+    });
+
+    document.getElementById("peso").value = "";
+
+    inputSTL.value = "";
+
+    if (limparMensagem) {
+        document.getElementById("stlMensagem").textContent =
+            "Nenhum modelo carregado.";
+    }
+
+    window.calcularSTL();
+}
+
+document.getElementById("removerSTL").addEventListener("click", () => {
+    limparModelo();
+});
+
+window.removerModeloSTL = limparModelo;
+
+/* ======================================================
+   SELEÇÃO DO ARQUIVO
+====================================================== */
+
+inputSTL.addEventListener("change", event => {
+
+    const file = event.target.files[0];
+
+    if (file) {
+        carregarSTL(file);
+    }
+});
+
+/* ======================================================
+   ARRASTAR E SOLTAR
+====================================================== */
+
+["dragenter", "dragover"].forEach(evento => {
+
+    dropSTL.addEventListener(evento, event => {
+        event.preventDefault();
+        dropSTL.classList.add("dragover");
+    });
+});
+
+["dragleave", "drop"].forEach(evento => {
+
+    dropSTL.addEventListener(evento, event => {
+        event.preventDefault();
+        dropSTL.classList.remove("dragover");
+    });
+});
+
+dropSTL.addEventListener("drop", event => {
+
+    const file = event.dataTransfer.files[0];
+
+    if (file) {
+        carregarSTL(file);
+    }
+});
+
+/* ======================================================
+   PALETA DE CORES
+====================================================== */
+
+function alterarCorModelo(cor) {
+
+    corModeloAtual = cor;
+
+    if (model && model.material) {
+        model.material.color.set(cor);
+        model.material.needsUpdate = true;
+    }
+}
+
+// Cores predefinidas
+document.querySelectorAll(".color-option").forEach(botao => {
+
+    botao.addEventListener("click", () => {
+
+        const cor = botao.dataset.color;
+
+        alterarCorModelo(cor);
+
+        document.querySelectorAll(".color-option").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        botao.classList.add("active");
+        document.getElementById("customModelColor").value = cor;
+    });
+});
+
+// Cor personalizada
+document.getElementById("customModelColor").addEventListener("input", event => {
+
+    alterarCorModelo(event.target.value);
+
+    document.querySelectorAll(".color-option").forEach(item => {
+        item.classList.remove("active");
+    });
+});
+
+/* ======================================================
+   REDIMENSIONAMENTO
+====================================================== */
+
+window.addEventListener("resize", redimensionarViewer);
+
+</script>
+
+</body>
+</html>
