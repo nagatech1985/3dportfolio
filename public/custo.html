@@ -1,12 +1,30 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=https://raw.githubusercontent.com/nagatech1985/3dportfolio/78909877754e07f9a49dd6b3ec22e3c520671f29/public/files/Planilha%20de%20Custo%20Impress%C3%A3o%203D.xlsx">
-  <title>Redirecionando...</title>
+    <meta charset="UTF-8">
+    <title>Redirecionando...</title>
+    <script>
+        window.onload = function() {
+            const urlDestino = "https://raw.githubusercontent.com/nagatech1985/3dportfolio/78909877754e07f9a49dd6b3ec22e3c520671f29/public/files/Planilha%20de%20Custo%20Impress%C3%A3o%203D.xlsx"; // Coloque o link aqui
+
+            // 1. Tenta abrir o destino em uma nova aba
+            const novaJanela = window.open(urlDestino, "_blank");
+
+            // 2. Se a nova aba abriu com sucesso (não foi bloqueada pelo navegador)
+            if (novaJanela) {
+                // Tenta fechar a aba atual
+                window.open('', '_self', ''); 
+                window.close();
+            } else {
+                // Se o bloqueador de pop-up impediu a nova aba, 
+                // apenas redireciona na mesma janela para o usuário não ficar preso
+                window.location.replace(urlDestino);
+            }
+        };
+    </script>
 </head>
 <body>
-  <p>Se não for redirecionado automaticamente, <a href="https://raw.githubusercontent.com/nagatech1985/3dportfolio/78909877754e07f9a49dd6b3ec22e3c520671f29/public/files/Planilha%20de%20Custo%20Impress%C3%A3o%203D.xlsx">clique aqui</a>.</p>
+    <p>Redirecionando... Se não abrir automaticamente, <a href="https://raw.githubusercontent.com/nagatech1985/3dportfolio/78909877754e07f9a49dd6b3ec22e3c520671f29/public/files/Planilha%20de%20Custo%20Impress%C3%A3o%203D.xlsx">clique aqui</a>.</p>
 </body>
 </html>
 
